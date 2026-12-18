@@ -4,6 +4,14 @@ import { Footer } from '../components/layout/Footer';
 import { Button } from '../components/ui';
 import { ArrowRight, DollarSign, TrendingDown, Zap, Shield, BarChart3, Clock, Cpu } from 'lucide-react';
 
+// Smooth scroll to section
+const scrollToSection = (id: string) => {
+  const element = document.getElementById(id);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
 export function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50">
@@ -30,11 +38,9 @@ export function LandingPage() {
                   Analyze My LLM Costs
                 </Button>
               </Link>
-              <a href="#how-it-works">
-                <Button variant="secondary" size="lg">
-                  See How It Works
-                </Button>
-              </a>
+              <Button variant="secondary" size="lg" onClick={() => scrollToSection('how-it-works')}>
+                See How It Works
+              </Button>
             </div>
           </div>
           

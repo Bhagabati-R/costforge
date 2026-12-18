@@ -1,119 +1,161 @@
 # CostForge - Architecture Document
 
-## Overview
-
-CostForge is a full-stack SaaS application for LLM cost optimization. It helps developers and companies analyze their AI API spending and discover potential savings through smarter model selection, prompt caching, batch processing, and intelligent routing.
-
-## Technology Stack
-
-### Frontend
-- **React 18** - UI library with hooks and concurrent features
-- **TypeScript** - Type safety and improved developer experience
-- **Vite** - Fast build tool with HMR and optimized production builds
-- **Tailwind CSS** - Utility-first CSS framework for rapid UI development
-- **React Router** - Client-side routing
-- **React Hook Form + Zod** - Form management and validation
-- **Recharts** - Data visualization for savings charts
-- **Lucide React** - Consistent icon library
-
-### Backend
-- **Node.js + Express** - REST API server
-- **TypeScript** - Shared types with frontend
-- **Zod** - Runtime validation
-- **Supabase** - PostgreSQL database with built-in auth
-- **Resend** - Transactional email service
-- **OpenAI API** - AI-powered workload extraction
-
-### Deployment
-- **Vercel** - Frontend hosting and serverless functions
-- **Supabase Cloud** - Managed PostgreSQL
-
-## Project Structure
+## System Diagram
 
 ```
-costforge/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ui/           # Reusable UI components
-│   │   │   ├── layout/       # Navbar, Footer
-│   │   │   ├── forms/        # Form components
-│   │   │   └── charts/       # Chart components
-│   │   ├── pages/            # Route pages
-│   │   ├── hooks/            # Custom React hooks
-│   │   ├── lib/              # Core business logic
-│   │   │   ├── models.ts     # Model data and pricing
-│   │   │   └── costEngine.ts # Cost calculation engine
-│   │   ├── types/            # TypeScript definitions
-│   │   └── store/            # State management
-│   └── public/
-├── backend/
-│   └── src/
-│       ├── routes/           # API endpoints
-│       ├── lib/              # Utilities
-│       └── middleware/       # Express middleware
-└── docs/
-    ├── ARCHITECTURE.md
-    ├── MODEL_TIERS.md
-    ├── PRICING_SOURCES.md
-    └── PROMPTS.md
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              CLIENT (Browser)                                │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │   Landing   │  │   Analyze   │  │   Results   │  │   Report    │        │
+│  │    Page     │  │    Page     │  │    Page     │  │    Page     │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘        │
+│                           │                    │                            │
+│                    localStorage         localStorage                         │
+│                   (form state)          (results)                           │
+└───────────────────────────────┬─────────────────────────────────────────────┘
+                                │
+                                │ HTTP/REST
+                                ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           BACKEND (Express/Node.js)                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │   Extract   │  │   Workload  │  │   Report    │  │    Lead     │        │
+│  │   Route     │  │   Route     │  │   Route     │  │   Route     │        │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘        │
+│         │                │                │                │                │
+│  ┌──────▼──────┐         │         ┌──────▼──────┐         │                │
+│  │   OpenAI    │         │         │  Supabase   │◄────────┘                │
+│  │   Client    │         │         │   Client    │                          │
+│  └─────────────┘         │         └─────────────┘                          │
+│                          │                                                   │
+│  ┌───────────────────────▼───────────────────────┐                          │
+│  │              Spending Cap Service              │                          │
+│  │         (Daily AI usage limit: $5)            │                          │
+│  └───────────────────────────────────────────────┘                          │
+└───────────────────────────────┬─────────────────────────────────────────────┘
+                                │
+          ┌─────────────────────┼─────────────────────┐
+          │                     │                     │
+          ▼                     ▼                     ▼
+┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
+│    OpenAI API   │   │    Supabase     │   │     Resend      │
+│   (GPT-4o-mini) │   │   (PostgreSQL)  │   │    (Email)      │
+└─────────────────┘   └─────────────────┘   └─────────────────┘
 ```
 
-## Key Design Decisions
+## Data Flow: Input to Final Report
 
-### 1. Deterministic Cost Engine
-The cost calculation engine is completely deterministic and testable:
-- No dependencies on React or external services
-- Pure functions with predictable outputs
-- Unit testable without mocking
-- Based on published pricing data
+### 1. User Input Phase
+1. User lands on homepage, clicks "Analyze Costs"
+2. User enters workloads manually OR types natural language description
+3. If using AI extraction:
+   - Text sent to `/api/extract`
+   - Backend checks spending cap
+   - OpenAI extracts structured workloads
+   - Results validated against Zod schema
+   - User reviews and edits extracted data
 
-### 2. Optimization Pipeline Order
-Optimizations are applied in a specific order to avoid double-counting savings:
-1. Model substitution (changes base cost)
-2. Prompt caching (applies to new model's input tokens)
-3. Batch processing (applies to remaining non-cached traffic)
-4. Intelligent routing (applies to remaining traffic, mutually exclusive cohorts)
-5. Meterline discount (applies to final list-price spend)
+### 2. Calculation Phase
+4. User clicks "Calculate Savings"
+5. Frontend runs deterministic cost engine locally:
+   - Calculate baseline cost per workload
+   - Apply model substitution savings
+   - Apply caching savings (where eligible)
+   - Apply batch savings (where eligible)
+   - Apply routing savings (where applicable)
+   - Apply committed capacity discount
+6. Results displayed with per-lever breakdown
 
-### 3. No Authentication Required
-The application is usable without creating an account:
-- Workload data stored in localStorage
-- Email only requested after results are shown
-- Public reports accessible via unique IDs
+### 3. Persistence Phase
+7. User enters email to save report
+8. POST to `/api/reports` with workloads and results
+9. Backend creates report record with unique public ID
+10. Backend sends email via Resend with report link
+11. User redirected to shareable public report page
 
-### 4. Server-Side AI Integration
-AI workload extraction runs entirely server-side:
-- API keys never exposed to frontend
-- Rate limiting prevents abuse
-- Daily spending cap enforced
-- Graceful fallback to manual entry
+## Technology Stack Rationale
 
-## Data Flow
+### Frontend: React + TypeScript + Vite
+- **React:** Industry standard, large ecosystem, component reusability
+- **TypeScript:** Type safety catches errors at compile time; shared types with backend
+- **Vite:** Fast HMR for development, optimized production builds
+- **Tailwind:** Rapid UI development with consistent design system
 
-```
-User Input → Form Validation → Cost Engine → Results Dashboard
-                ↓
-         Local Storage
-                ↓
-         API (if saving) → Supabase
-                ↓
-         Email via Resend
-```
+### Backend: Node.js + Express + TypeScript
+- **Node.js:** Same language as frontend, enables code sharing
+- **Express:** Minimal, flexible, well-documented
+- **TypeScript:** Shared types ensure API contract consistency
 
-## Security Considerations
+### Database: Supabase (PostgreSQL)
+- **PostgreSQL:** Reliable, ACID-compliant, supports JSON for flexible schema
+- **Supabase:** Managed hosting, built-in auth, generous free tier
+- **Row Level Security:** Protects private lead data from public access
 
-1. **API Key Protection**: All LLM API keys server-side only
-2. **Rate Limiting**: Per-IP limits on API endpoints
-3. **Input Validation**: Zod schemas on all inputs
-4. **CORS**: Restricted to frontend origin
-5. **Spending Cap**: Maximum $5/day on AI endpoints
-6. **No PII in Public Reports**: Emails and company names excluded
+### AI: OpenAI GPT-4o-mini
+- **Why GPT-4o-mini:** Cost-effective for extraction task ($0.15/1M input tokens)
+- **Structured output:** JSON mode ensures parseable responses
+- **Server-side only:** Protects API key, enables centralized rate limiting
 
-## Performance Optimizations
+### Email: Resend
+- **Why Resend:** Developer-friendly API, reliable delivery, free tier
+- **Transactional only:** No marketing emails, maintains trust
 
-1. **Tree Shaking**: Vite removes unused code
-2. **Code Splitting**: Route-based lazy loading
-3. **Memoization**: Expensive calculations cached
-4. **Efficient Re-renders**: React best practices
-5. **CDN**: Static assets via Vercel edge network
+## LLM Cost and Latency Bounds
+
+### Cost Boundaries
+- **Maximum daily AI spend:** $5 (enforced server-side)
+- **Per-request maximum:** $0.02 (GPT-4o-mini, 10K input tokens)
+- **Daily request capacity:** ~250 extraction requests
+- **Input length limit:** 2,000 characters
+
+### Latency Expectations
+- **AI extraction:** 2-5 seconds (GPT-4o-mini)
+- **Cost calculation:** <50ms (deterministic, client-side)
+- **Report save:** 200-500ms (database write + email)
+
+### Fallback Behavior
+When daily cap reached:
+1. AI extraction returns 429 with clear message
+2. Manual intake form automatically shown
+3. Full application remains functional
+4. Cap resets at midnight UTC
+
+## Scaling to 10,000 Reports Per Day
+
+### Current Architecture Limits
+- **Supabase:** 500 concurrent connections (sufficient for 10K/day)
+- **Vercel serverless:** Auto-scales to handle traffic
+- **OpenAI rate limits:** Primary bottleneck for AI extraction
+
+### Required Changes
+
+#### 1. Database
+- Enable Supabase connection pooling (PgBouncer)
+- Add read replicas for public report viewing
+- Implement caching layer (Redis) for frequently accessed reports
+
+#### 2. AI Extraction
+- Implement request queuing with background workers
+- Add caching for similar descriptions (semantic similarity)
+- Consider fallback to cheaper/smaller models for simple extractions
+
+#### 3. Email
+- Batch email sends using Resend batch API
+- Implement retry queue with exponential backoff
+
+#### 4. CDN/Caching
+- Cache public reports at edge (Vercel Edge Config)
+- Pre-render OG images during report creation
+- Implement stale-while-revalidate for report data
+
+#### 5. Monitoring
+- Add structured logging (LogDNA, Datadog)
+- Implement alerting for spending cap thresholds
+- Track per-endpoint latency and error rates
+
+### Estimated Infrastructure Cost at 10K/day
+- Supabase Pro: $25/month
+- Vercel Pro: $20/month
+- OpenAI: ~$50-100/month (with caching)
+- Resend: $20/month
+- **Total: ~$150-200/month**
