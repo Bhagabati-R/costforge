@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +29,8 @@ export function AnalyzePage() {
   const navigate = useNavigate();
   const [aiText, setAiText] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState('');
+  const [inferred, setInferred] = useState<string[][]>([]);
   
   const { register, control, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(WorkloadSchema),
@@ -50,6 +52,23 @@ export function AnalyzePage() {
   const { fields, append, remove } = useFieldArray({ control, name: 'workloads' });
   const watchedWorkloads = watch('workloads');
 
+  // Restore saved form state on first load (declared before the save effect on purpose).
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('costforge_workloads');
+      if (saved) {
+        const parsed = WorkloadSchema.shape.workloads.safeParse(JSON.parse(saved));
+        if (parsed.success && parsed.data.length > 0) setValue('workloads', parsed.data);
+      }
+    } catch { /* ignore corrupt saved data */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Save on every change so a reload keeps the form.
+  useEffect(() => {
+    try { localStorage.setItem('costforge_workloads', JSON.stringify(watchedWorkloads)); } catch { /* storage full or blocked */ }
+  }, [watchedWorkloads]);
+
   const getModelOptions = (provider: string) => {
     return (MODELS_BY_PROVIDER[provider as keyof typeof MODELS_BY_PROVIDER] || []).map(m => ({
       value: m.id,
@@ -60,18 +79,32 @@ export function AnalyzePage() {
   const handleAiExtract = async () => {
     if (!aiText.trim()) return;
     setAiLoading(true);
+    setAiMessage('');
     try {
-      const res = await fetch('/api/extract', {
+      const base = import.meta.env.VITE_API_URL || '';
+      const res = await fetch(base + '/api/extract', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: aiText }),
       });
-      const data = await res.json();
-      if (data.success && data.data.workloads.length > 0) {
-        setValue('workloads', data.data.workloads);
+      const json = await res.json();
+      const list = json && json.data ? json.data.workloads : undefined;
+      if (json.success && Array.isArray(list) && list.length > 0) {
+        setInferred(list.map((w: { inferredFields?: string[] }) => w.inferredFields ?? []));
+        const cleaned = list.map((w: Record<string, unknown>) => {
+          const copy = { ...w };
+          delete copy.inferredFields;
+          return copy;
+        });
+        setValue('workloads', cleaned as FormData['workloads']);
+        setAiMessage('Extracted. Please review every value below before calculating.');
+      } else {
+        setInferred([]);
+        setAiMessage((json && json.error) || 'AI intake is unavailable. Please fill in the form manually below.');
       }
-    } catch (e) {
-      console.error('AI extraction failed:', e);
+    } catch {
+      setInferred([]);
+      setAiMessage('AI intake is unavailable. Please fill in the form manually below.');
     } finally {
       setAiLoading(false);
     }
@@ -111,6 +144,16 @@ export function AnalyzePage() {
             </div>
           </Card>
 
+          {aiMessage && (
+            <div role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {aiMessage}
+              {inferred.map((fields, i) => fields.length > 0 && (
+                <p key={i} className="mt-1">
+                  Workload #{i + 1}: we guessed {fields.join(', ')}. Please check these values.
+                </p>
+              ))}
+            </div>
+          )}
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-6">
               {fields.map((field, index) => (
