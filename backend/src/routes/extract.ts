@@ -1,45 +1,31 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { extractWorkloads } from '../lib/openai.js';
-import { checkSpendingCap, recordSpending } from '../lib/spendingCap.js';
+import { extractWorkloads } from '../lib/ollama.js';
 
 const router = Router();
 
 const ExtractSchema = z.object({
-  text: z.string().min(10).max(2000),
+  text: z.string().trim().min(10).max(2000),
 });
 
 router.post('/', async (req, res) => {
-  try {
-    const { text } = ExtractSchema.parse(req.body);
-    
-    // Check spending cap before making API call
-    const { allowed } = await checkSpendingCap();
-    if (!allowed) {
-      return res.status(429).json({ 
-        success: false, 
-        error: 'Daily AI usage limit reached. Please use manual workload entry.',
-        fallback: 'manual'
-      });
-    }
-
-    // Perform AI extraction
-    const result = await extractWorkloads(text);
-    
-    // Record estimated spending (GPT-4o-mini is ~$0.01 per request)
-    if (result.success) {
-      await recordSpending(0.01);
-    }
-    
-    res.json({ success: true, data: result });
-  } catch (error) {
-    console.error('Extraction error:', error);
-    res.status(400).json({ 
-      success: false, 
-      error: 'Failed to extract workloads. Please use manual entry.',
-      fallback: 'manual'
+  const parsed = ExtractSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      error: 'Please describe your workload in 10 to 2000 characters.',
+      fallback: 'manual',
     });
   }
+
+  // Local Ollama has no billing, so no spending is recorded here.
+  // If a paid cloud LLM is ever added, check and record the daily cap in this route.
+  const result = await extractWorkloads(parsed.data.text);
+
+  if (!result.success) {
+    return res.json({ success: false, error: result.message, reason: result.reason, fallback: 'manual' });
+  }
+  return res.json({ success: true, data: result });
 });
 
 export default router;
