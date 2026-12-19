@@ -170,7 +170,9 @@ export function calculateCachingSavings(
   const nonCachedCost = (nonCachedTokens / TOKENS_PER_MILLION) * model.pricing.inputPerMillion;
 
   const beforeCost = baselineInputCost;
-  const afterCost = nonCachedCost + cacheReadCost + cacheWriteCost;
+  const missedTokens = cacheEligibleTokens - cacheReadTokens;
+  const missedCost = (missedTokens / TOKENS_PER_MILLION) * model.pricing.inputPerMillion;
+  const afterCost = nonCachedCost + cacheReadCost + cacheWriteCost + missedCost;
   const savings = Math.max(0, beforeCost - afterCost);
 
   return {
@@ -323,45 +325,53 @@ export function optimizeWorkload(workload: WorkloadLine): WorkloadOptimizationRe
     });
   }
 
-  // Step 2: Prompt caching
-  const cachingStep = calculateCachingSavings(recommendedModel, workload.monthlyRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.repeatedPrefixPercent);
-  if (cachingStep.applicable && cachingStep.beforeCost > 0) {
-    const cacheSavingsRatio = cachingStep.savings / cachingStep.beforeCost;
-    const adjustedCacheSavings = currentCost * cacheSavingsRatio * (workload.repeatedPrefixPercent / 100);
-    const afterCacheCost = currentCost - adjustedCacheSavings;
-    optimizationSteps.push({ ...cachingStep, beforeCost: currentCost, afterCost: afterCacheCost, savings: adjustedCacheSavings, savingsPercent: (adjustedCacheSavings / currentCost) * 100 });
-    currentCost = afterCacheCost;
-  } else {
-    optimizationSteps.push(cachingStep);
-  }
+  // Steps 2-4 act on DISJOINT slices of traffic, so no lever re-counts another's savings:
+  //   batch slice  = batchEligiblePercent of all requests (batch rates; caching is not stacked on it)
+  //   routed slice = 30% of the remaining real-time requests (they leave the recommended model)
+  //   cached slice = real-time requests that stay on the recommended model
+  const batchShare = workload.batchEligiblePercent / 100;
+  const realtimeRequests = workload.monthlyRequests * (1 - batchShare);
+  const routingRaw = realtimeRequests > 0
+    ? calculateRoutingSavings(recommendedModel, realtimeRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.taskType)
+    : null;
+  const routedShare = routingRaw !== null && routingRaw.applicable ? ROUTING_EASY_REQUEST_PERCENT : 0;
+  const cachedPoolRequests = realtimeRequests * (1 - routedShare);
 
-  // Step 3: Batch processing
-  const batchStep = calculateBatchSavings(recommendedModel, workload.monthlyRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.batchEligiblePercent);
-  if (batchStep.applicable && batchStep.beforeCost > 0) {
-    const nonCachedRatio = 1 - (workload.repeatedPrefixPercent / 100);
-    const batchRatio = nonCachedRatio * (workload.batchEligiblePercent / 100);
-    const batchSavingsRatio = batchStep.savings / batchStep.beforeCost;
-    const adjustedBatchSavings = currentCost * batchSavingsRatio * batchRatio;
-    const afterBatchCost = currentCost - adjustedBatchSavings;
-    optimizationSteps.push({ ...batchStep, beforeCost: currentCost, afterCost: afterBatchCost, savings: adjustedBatchSavings, savingsPercent: (adjustedBatchSavings / currentCost) * 100 });
-    currentCost = afterBatchCost;
-  } else {
-    optimizationSteps.push(batchStep);
-  }
+  const notApplicable = (name: string, reason: string): OptimizationStep => ({
+    name, description: name, beforeCost: 0, afterCost: 0, savings: 0, savingsPercent: 0, applicable: false, reason,
+  });
 
-  // Step 4: Intelligent routing
-  const routingStep = calculateRoutingSavings(recommendedModel, workload.monthlyRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.taskType);
-  if (routingStep.applicable) {
-    const nonBatchRatio = 1 - (workload.batchEligiblePercent / 100);
-    const routingRatio = ROUTING_EASY_REQUEST_PERCENT * nonBatchRatio;
-    const routingSavingsRatio = routingStep.savings / routingStep.beforeCost;
-    const adjustedRoutingSavings = currentCost * routingSavingsRatio * routingRatio;
-    const afterRoutingCost = currentCost - adjustedRoutingSavings;
-    optimizationSteps.push({ ...routingStep, beforeCost: currentCost, afterCost: afterRoutingCost, savings: adjustedRoutingSavings, savingsPercent: (adjustedRoutingSavings / currentCost) * 100 });
-    currentCost = afterRoutingCost;
-  } else {
-    optimizationSteps.push(routingStep);
-  }
+  // Re-base a lever's dollar savings onto the running cost.
+  const applyLever = (step: OptimizationStep): void => {
+    if (step.applicable && step.savings > 0) {
+      const savings = Math.min(step.savings, currentCost);
+      optimizationSteps.push({
+        ...step,
+        beforeCost: currentCost,
+        afterCost: currentCost - savings,
+        savings,
+        savingsPercent: currentCost > 0 ? (savings / currentCost) * 100 : 0,
+      });
+      currentCost -= savings;
+    } else {
+      optimizationSteps.push(step);
+    }
+  };
+
+  // Step 2: Prompt caching, priced on the RECOMMENDED model (never the replaced one)
+  applyLever(
+    cachedPoolRequests > 0
+      ? calculateCachingSavings(recommendedModel, cachedPoolRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.repeatedPrefixPercent)
+      : notApplicable('Prompt Caching', 'No real-time traffic stays on this model')
+  );
+
+  // Step 3: Batch processing on the batch-eligible slice
+  applyLever(
+    calculateBatchSavings(recommendedModel, workload.monthlyRequests, workload.avgInputTokens, workload.avgOutputTokens, workload.batchEligiblePercent)
+  );
+
+  // Step 4: Intelligent routing on the real-time slice
+  applyLever(routingRaw ?? notApplicable('Intelligent Routing', 'No real-time traffic to route'));
 
   // Step 5: Meterline discount
   const meterlineStep = calculateMeterlineSavings(currentCost);

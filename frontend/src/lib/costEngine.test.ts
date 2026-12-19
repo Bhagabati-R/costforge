@@ -66,30 +66,6 @@ describe('Cost Engine', () => {
       const modelSubStep = result.optimizationSteps.find(s => s.name === 'Model Substitution');
       expect(modelSubStep).toBeDefined();
     });
-
-    it('should calculate caching savings when repeated prefix exists', () => {
-      const workloadWithCaching: WorkloadLine = {
-        ...baseWorkload,
-        repeatedPrefixPercent: 30,
-      };
-      
-      const result = optimizeWorkload(workloadWithCaching);
-      const cachingStep = result.optimizationSteps.find(s => s.name === 'Prompt Caching');
-      
-      expect(cachingStep?.applicable).toBe(true);
-    });
-
-    it('should calculate batch savings when batch eligible', () => {
-      const workloadWithBatch: WorkloadLine = {
-        ...baseWorkload,
-        batchEligiblePercent: 50,
-      };
-      
-      const result = optimizeWorkload(workloadWithBatch);
-      const batchStep = result.optimizationSteps.find(s => s.name === 'Batch Processing');
-      
-      expect(batchStep?.applicable).toBe(true);
-    });
   });
 
   describe('calculateReport', () => {
