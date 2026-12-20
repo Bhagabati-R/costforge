@@ -39,7 +39,7 @@ CostForge makes this invisible cost visible. No login required. No sales pitch. 
 
 ## Supported Providers
 
-- **OpenAI** (GPT-4o, GPT-4o-mini, o1, o1-mini)
+- **OpenAI** (current models are listed in MODEL_TIERS.md)
 - **Anthropic** (Claude 3.5 Sonnet, Claude 3.5 Haiku, Claude 3 Opus)
 - **Google** (Gemini 1.5 Pro, Gemini 1.5 Flash, Gemini 2.0 Flash)
 - **Mistral AI** (Mistral Large 2, Mistral Small, Codestral)
