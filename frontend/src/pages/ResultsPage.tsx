@@ -180,7 +180,7 @@ export function ResultsPage() {
           <Card className="bg-gradient-to-r from-primary-50 to-accent-50 border-primary-200">
             <div className="text-center">
               <h2 className="text-xl font-semibold text-slate-900 mb-2">Save Your Report</h2>
-              <p className="text-slate-600 mb-4">Get a shareable link and receive price drop alerts</p>
+              <p className="text-slate-600 mb-4">Get a shareable link and a copy of your report by email</p>
               <div className="max-w-md mx-auto grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2 text-left">
                 <div>
                   <label htmlFor="lead-company" className="block text-xs text-slate-700 mb-1">Company (optional)</label>
@@ -240,7 +240,7 @@ export function ResultsPage() {
                     With over {formatCurrency(totals.monthlySavings)}/month in potential savings, you could benefit from 
                     Meterline's committed capacity program for additional discounts.
                   </p>
-                  <Button variant="accent" size="sm" className="mt-3">Learn More</Button>
+                  <Button variant="accent" size="sm" className="mt-3" type="button" onClick={() => document.getElementById('lead-company')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Save my report</Button>
                 </div>
               </div>
             </Card>
