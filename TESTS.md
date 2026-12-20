@@ -1,132 +1,46 @@
-# Tests — CostForge LLM Cost Optimizer
+# Tests
 
-## How to Run Tests
+CostForge has 19 automated tests (Vitest). CI runs them on every push to main, together with lint, typecheck and build.
 
-```bash
-# Frontend tests
-cd frontend
-npm test
+## How to run
 
-# Backend tests
-cd backend
-npm test
+    cd frontend && npm test
+    cd backend && npm test
 
-# Run all tests from root
-npm test
-```
+## Test list
 
-## Test Coverage
+| Area | File | Test |
+|---|---|---|
+| Cost engine | frontend/src/lib/costEngine.test.ts | should calculate correct cost for GPT-6.2 Sol |
+| Cost engine | frontend/src/lib/costEngine.test.ts | should calculate correct cost for Claude Fable 5.2 |
+| Cost engine | frontend/src/lib/costEngine.test.ts | should return 0 for zero requests |
+| Cost engine | frontend/src/lib/costEngine.test.ts | should return optimization result with savings |
+| Cost engine | frontend/src/lib/costEngine.test.ts | should recommend model substitution for good_enough quality |
+| Cost engine | frontend/src/lib/costEngine.test.ts | should calculate totals for multiple workloads |
+| Cost engine levers | frontend/src/lib/costEngine.levers.test.ts | batch savings equal the list-vs-batch price gap on the eligible share |
+| Cost engine levers | frontend/src/lib/costEngine.levers.test.ts | caching savings are positive, below the input cost, and need a long enough prefix |
+| Cost engine levers | frontend/src/lib/costEngine.levers.test.ts | does not double-count: each lever starts from the previous lever cost |
+| Cost engine levers | frontend/src/lib/costEngine.levers.test.ts | does not apply caching to traffic already sent to batch |
+| Cost engine levers | frontend/src/lib/costEngine.levers.test.ts | applies exactly 20% committed-capacity discount |
+| AI intake validation | backend/src/lib/ollama.test.ts | rejects JSON that does not match the schema and asks for manual entry |
+| AI intake validation | backend/src/lib/ollama.test.ts | rejects text that is not JSON at all |
+| AI intake validation | backend/src/lib/ollama.test.ts | falls back to manual when the AI service is unreachable |
+| AI intake validation | backend/src/lib/ollama.test.ts | does not call the AI at all when it is disabled |
+| AI intake validation | backend/src/lib/ollama.test.ts | marks null fields as inferred and fills safe defaults |
+| AI intake validation | backend/src/lib/ollama.test.ts | resets invented numbers and quality, and derives the provider from the model name |
+| Hosted AI intake | backend/src/lib/ollama.groq.test.ts | calls Groq when GROQ_API_KEY is set and reads the answer |
+| Hosted AI intake | backend/src/lib/ollama.groq.test.ts | falls back to the manual form when Groq returns an error |
 
-### Cost Engine Tests (frontend/src/lib/costEngine.test.ts)
+## What the tests prove
 
-| Test | What it Covers |
-|------|----------------|
-| `calculateMonthlyCost - GPT-6.2 Sol` | Verifies correct calculation using OpenAI pricing: 10K requests × 1000 input × 500 output tokens |
-| `calculateMonthlyCost - Claude 3.5 Sonnet` | Verifies Anthropic pricing calculation |
-| `calculateMonthlyCost - zero requests` | Edge case: zero requests should return zero cost |
-| `optimizeWorkload - returns savings` | Verifies optimization result structure and all 5 optimization steps |
-| `optimizeWorkload - model substitution` | Verifies cheaper model is recommended for "good_enough" quality |
-| `optimizeWorkload - caching savings` | Verifies caching is applied when repeated prefix > 0 |
-| `optimizeWorkload - batch savings` | Verifies batch pricing applied when batch eligible > 0 |
-| `calculateReport - multiple workloads` | Verifies totals are summed correctly across workloads |
+- **Cost math is checked against hand-calculated values.** 10,000 requests with 1,000 input and 500 output tokens cost $70 on GPT-6.2 Sol ($20 input plus $50 output) and $280 on Claude Fable 5.2 ($80 plus $200).
+- **Batch savings are exact.** 5,000 batch-eligible requests with 500 input and 200 output tokens on GPT-6.2 Sol save $7.50 ($2.50 on input plus $5.00 on output).
+- **No double-counting.** For every lever that applies, its starting cost equals the cost left by the previous lever, and the baseline minus the sum of all savings equals the final optimized cost.
+- **Caching is not stacked on batch traffic.** When all traffic is batch-eligible, caching is not applied. Caching also needs a prompt of at least 1,024 tokens.
+- **The committed-capacity discount is exactly 20%.**
+- **LLM output is validated.** JSON that does not match the schema, text that is not JSON, an unreachable AI service and a disabled AI service all return a clear fallback to manual entry. When AI is disabled, the AI is not called at all. Null fields are filled with safe defaults and marked as inferred, and the grounding step resets values the user never stated.
 
-### No Double-Counting Test
+## What is not covered by automated tests
 
-```typescript
-it('should not double-count savings from multiple optimization levers', () => {
-  const workload: WorkloadLine = {
-    id: 'test-no-double-count',
-    provider: 'openai',
-    modelId: 'gpt-6.2-sol',
-    monthlyRequests: 10000,
-    avgInputTokens: 1000,
-    avgOutputTokens: 500,
-    taskType: 'chat',
-    qualityRequirement: 'good_enough',
-    repeatedPrefixPercent: 30,
-    batchEligiblePercent: 50,
-  };
-  
-  const result = optimizeWorkload(workload);
-  
-  // Calculate what each lever would save independently
-  const modelSwitchSavings = result.optimizationSteps[0].savings;
-  const cachingSavings = result.optimizationSteps[1].savings;
-  const batchSavings = result.optimizationSteps[2].savings;
-  
-  // Total savings should NOT equal sum of individual savings
-  // (that would indicate double-counting)
-  const sumOfIndividualSavings = modelSwitchSavings + cachingSavings + batchSavings;
-  
-  // Verify savings are applied sequentially to remaining cost
-  expect(result.totalSavings).toBeLessThanOrEqual(sumOfIndividualSavings);
-  expect(result.optimizedCost).toBeGreaterThanOrEqual(0);
-});
-```
-
-### LLM Output Validation Tests
-
-```typescript
-describe('LLM Extraction Validation', () => {
-  it('should reject invalid provider in extraction result', () => {
-    const invalidData = {
-      workloads: [{
-        provider: 'invalid_provider',
-        modelId: 'gpt-6.2-sol',
-        monthlyRequests: 1000,
-        avgInputTokens: 500,
-        avgOutputTokens: 200,
-        taskType: 'chat',
-        qualityRequirement: 'good_enough',
-        repeatedPrefixPercent: 0,
-        batchEligiblePercent: 0,
-      }]
-    };
-    
-    expect(() => ExtractionSchema.parse(invalidData)).toThrow();
-  });
-  
-  it('should reject negative request counts', () => {
-    const invalidData = {
-      workloads: [{
-        provider: 'openai',
-        modelId: 'gpt-6.2-sol',
-        monthlyRequests: -100,
-        avgInputTokens: 500,
-        avgOutputTokens: 200,
-        taskType: 'chat',
-        qualityRequirement: 'good_enough',
-        repeatedPrefixPercent: 0,
-        batchEligiblePercent: 0,
-      }]
-    };
-    
-    expect(() => ExtractionSchema.parse(invalidData)).toThrow();
-  });
-  
-  it('should enforce percentage bounds (0-100)', () => {
-    const invalidData = {
-      workloads: [{
-        provider: 'openai',
-        modelId: 'gpt-6.2-sol',
-        monthlyRequests: 1000,
-        avgInputTokens: 500,
-        avgOutputTokens: 200,
-        taskType: 'chat',
-        qualityRequirement: 'good_enough',
-        repeatedPrefixPercent: 150,
-        batchEligiblePercent: 0,
-      }]
-    };
-    
-    expect(() => ExtractionSchema.parse(invalidData)).toThrow();
-  });
-});
-```
-
-## Test Files
-
-| File | Location | Tests |
-|------|----------|-------|
-| costEngine.test.ts | frontend/src/lib/ | 8 tests for cost calculation |
-| api.test.ts | backend/src/routes/ | API endpoint tests (to be implemented) |
+- The UI, the Supabase routes, the Resend email and the share and Open Graph routes are checked by hand on the live site (see docs/SCREENSHOTS.md).
+- The real LLM is never called in tests. A fake response is used, so the tests do not need Ollama or any API key.

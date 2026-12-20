@@ -35,8 +35,6 @@ Full list with captions: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 ![Lighthouse report](docs/screenshots/10-lighthouse.png)
 *Lighthouse report on the live site.*
 
-*Lighthouse report on the live site (second run).*
-
 ## Demo Video
 
 [Demo video: link to be added]
@@ -126,7 +124,7 @@ GROQ_API_KEY=optional_hosted_ai_key
 - All prices come from the providers' official pricing pages. Source URLs and verification dates are in [PRICING_SOURCES.md](PRICING_SOURCES.md).
 - Quality scores and tier assignments are my own estimates, not benchmark results. The reasoning is in [MODEL_TIERS.md](MODEL_TIERS.md).
 - Context window, cache minimum tokens and max batch size values are placeholders, because they are not on the pricing pages.
-- OpenAI batch prices are half of the standard prices, as stated on the pricing page (Batch -50%).
+- OpenAI batch prices come from the Batch table on the pricing page and are exactly half of the standard prices.
 
 ## Customer Conversations
 
@@ -157,4 +155,7 @@ Four conversations were held with students and developers who use LLM APIs. The 
 ## Known Issues and Future Work
 
 - If workload fields are left empty, the report can show 0 workloads instead of a validation warning.
+- Report emails use the Resend sandbox sender, which only delivers to the account owner's address. Sending to any visitor needs a verified domain.
+- The share preview image is an SVG. Some social networks (X, LinkedIn) ignore SVG images in link previews.
+- On the hosted demo, text typed into the AI intake box is sent to Groq. Locally it stays on your machine with Ollama.
 - Not built
