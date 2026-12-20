@@ -13,9 +13,18 @@ interface ReportResult {
   recommendation: string;
 }
 
+interface ReportWorkload {
+  provider: string;
+  modelId: string;
+  monthlyRequests: number;
+  avgInputTokens: number;
+  avgOutputTokens: number;
+}
+
 interface ReportData {
   id: string;
   results: ReportResult[];
+  workloads?: ReportWorkload[];
   totals: {
     baseline: number;
     optimized: number;
@@ -166,6 +175,11 @@ export function ReportPage() {
                   <div key={result.workloadId || index} className="border-t border-slate-200 pt-4">
                     <h3 className="font-semibold text-slate-900">
                       Workload {index + 1}
+                      {report.workloads?.[index] && (
+                        <span className="block text-sm font-normal text-slate-500">
+                          {report.workloads[index].modelId} ({report.workloads[index].provider}) | {report.workloads[index].monthlyRequests.toLocaleString()} requests/month | {report.workloads[index].avgInputTokens} in / {report.workloads[index].avgOutputTokens} out tokens
+                        </span>
+                      )}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
                       <div>
