@@ -78,11 +78,12 @@
 **Tomorrow:** Save real workloads in reports, send the report email, add the OG image, fix CI.
 
 ## Day 4 — 2026-12-20
-**Hours worked:** 11
-**Shipped today:** Reports now store and return the workload lines (models and volumes) while the public response hides email. Per-IP rate limits on leads and extract, trust proxy, larger body limit. Removed the OpenAI dependency. Atomic spending-cap SQL function. Transactional report email through Resend (delivery verified). Dynamic Open Graph image and Twitter card share page. Rewrote CI (lint, typecheck, tests) after the old deploy job failed. Added Render and Vercel config.
-**Learned:** Resend's sandbox sender only delivers to the account owner's own address, so sending to any visitor needs a verified domain. Social crawlers need server-rendered meta tags, not React.
-**Stuck on:** Port 3001 already in use from an old backend process, and the CI deploy job failing because it needed Vercel secrets.
+**Hours worked:** 17
+**Shipped today:** Reports now store and return the workload lines (models and volumes) while the public response hides email. Per-IP rate limits on leads and extract, trust proxy, larger body limit. Removed the OpenAI dependency. Atomic spending-cap SQL function. Transactional report email through Resend (delivery verified). Dynamic Open Graph image and Twitter card share page. Rewrote CI (lint, typecheck, tests) after the old deploy job failed. Added Render and Vercel config. Replaced model data with 17 models copied from the official pricing pages of 6 providers, with sources and dates in PRICING_SOURCES.md and tier reasoning in MODEL_TIERS.md; updated tests to the new prices. Held 4 customer conversations and wrote them up in CUSTOMER_CONVERSATIONS.md. Deployed the backend on Render (free) and the frontend on Vercel. Tested the live site and took screenshots. AI intake is off on the free host, so the demo shows the manual-form fallback, and the local Ollama run is shown in a separate screenshot.
+**Learned:** Resend's sandbox sender only delivers to the account owner's own address, so sending to any visitor needs a verified domain. Social crawlers need server-rendered meta tags, not React. Official pricing pages differ from third-party sites. Render's production install skips dev dependencies, so the TypeScript build failed until dev dependencies were included. Ollama cannot run on a free host. Empty form fields can lead to a report with 0 workloads, which is a validation gap.
+**Stuck on:** Port 3001 already in use from an old backend process, and the CI deploy job failing because it needed Vercel secrets. Two failed Render builds (TypeScript config error) and AI intake on the hosted site.
 **Tomorrow:** Deploy backend and frontend, pricing audit, results page checks, screenshots.
+
 ## Day 5 — 2026-12-21
 **Hours worked:** 0
 **Reason:** [To be filled based on actual work]
