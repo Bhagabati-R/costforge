@@ -1,69 +1,45 @@
-# Landing Page Copy — CostForge
+# Landing Page Copy - CostForge
 
-## Hero Section
+## Hero
 
-**Headline (8 words):**
-Stop Overpaying for LLM API Costs
+**Headline (6 words):** Stop Overpaying for LLM API Costs
 
-**Subheadline (22 words):**
-Analyze your AI workloads and discover how much you could save with smarter model selection, prompt caching, and batch processing.
+**Subheadline (20 words):** Analyze your AI workloads and discover how much you could save with smarter model selection, prompt caching, and batch processing.
 
-**Primary CTA:**
-Analyze My LLM Costs
+**Primary CTA:** Analyze My LLM Costs
 
 ---
 
-## Mocked Social Proof
+## Social Proof (MOCKED - illustrative only, not real data)
 
-**Important: The following social proof is mocked for illustration purposes only and is clearly labeled as such in the UI.**
+- "$2.3M in potential savings identified" (MOCKED statistic)
+- "10,000+ analyses completed" (MOCKED statistic)
 
-### Mocked Statistics (Illustrative Only)
-- "$2.3M in potential savings identified" — *This is a mocked example statistic*
-- "10,000+ analyses completed" — *This is a mocked example statistic*
-- "Used by teams at [Mocked Company Names]" — *This is a mocked example*
+> "We were sending simple ticket tagging to a frontier model. The switch cut that line's cost by more than half."
+> - MOCKED testimonial, not a real customer
 
-### Mocked Testimonials (Illustrative Only)
-> "CostForge showed us we were spending $8,000/month on GPT-4 for tasks that GPT-4o-mini handles perfectly. Simple switch, huge savings."
-> — *Mocked testimonial for illustration*
-
-> "I thought prompt caching was too complicated to implement. CostForge showed me it would save $2,400/month with minimal code changes."
-> — *Mocked testimonial for illustration*
-
-**Note:** Real testimonials will be added as actual users provide feedback.
+Real testimonials will replace these once real users give feedback.
 
 ---
 
-## FAQ Section
+## FAQ
 
-### Q: Is my data stored?
+### Is my data stored?
 
-Your workload data is processed in real-time for the calculation. If you save a report, the workload information and results are stored with a unique public ID, but no personal information is required or stored with the analysis.
+Your form inputs stay in your browser (local storage) while you work. If AI intake is enabled and you describe your workload in plain English, that text is sent to our server to extract the fields and is not saved. If you choose to save a report, we store its workload lines (models, volumes, token sizes) and results under a random public ID, and we store your email, plus any company, role or spend band you add, in a separate leads table. The public report page and its link preview never show your email or company.
 
-### Q: How accurate is this?
+### How accurate is this?
 
-We use official, published pricing from each provider (OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq) with prices verified and dated in our PRICING_SOURCES.md file. The calculations are deterministic and reproducible. However, actual costs may vary based on your specific usage patterns, rate limiting, and provider pricing changes.
+It is a planning estimate, not a bill. Prices come from each provider's published list pricing (sources and check dates are in PRICING_SOURCES.md), and all math is deterministic code, never an AI guess. Real costs differ with your actual token counts, cache hit rate (we assume 90%), how much traffic can be routed (we assume 30% of real-time requests), and provider price changes.
 
-### Q: Do I need an account?
+### Do I need an account?
 
-No account is required. You can analyze your LLM costs immediately without logging in, providing an email, or creating any account. Email is only requested if you want to save your report for later access.
+No. You can analyze your costs without logging in. Email is asked for only after you have seen your results, and only if you want to save the report.
 
-### Q: Which LLM providers are supported?
+### Which LLM providers are supported?
 
-We support six provider categories:
-- **OpenAI:** GPT-4o, GPT-4o-mini, o1, o1-mini
-- **Anthropic:** Claude 3.5 Sonnet, Claude 3.5 Haiku, Claude 3 Opus
-- **Google Gemini:** Gemini 1.5 Pro, Gemini 1.5 Flash, Gemini 2.0 Flash
-- **Mistral AI:** Mistral Large 2, Mistral Small, Codestral
-- **DeepSeek:** DeepSeek Chat, DeepSeek Reasoner
-- **Groq:** Llama 3.3 70B, Llama 3.1 8B, Mixtral 8x7B
+OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq (hosted open-weight models). Each has flagship, mid-tier and smallest models. The analyzer lists the current models.
 
-### Q: How are savings calculated?
+### How are savings calculated?
 
-Savings are calculated through a documented optimization pipeline:
-1. **Model substitution:** Finding cheaper models that meet your quality requirements
-2. **Prompt caching:** Applying cache pricing to repeated prefixes (where supported)
-3. **Batch processing:** Applying batch discounts to non-urgent requests (where supported)
-4. **Intelligent routing:** Routing simple requests to smaller models
-5. **Committed capacity:** A 20% discount assumption (as specified in the assignment)
-
-Each optimization is applied sequentially to avoid double-counting savings. All assumptions are documented and visible in your report.
+In a fixed order: (1) switch to a cheaper model that meets your quality requirement, (2) apply prompt caching using the recommended model's cache prices, (3) apply batch prices to the share of traffic that can wait 24 hours, (4) route a share of easy real-time requests to a smaller model, (5) apply Meterline's assumed flat 20% committed-capacity discount. Each lever works on its own slice of traffic, so savings are not counted twice. If your setup is already efficient, we say so instead of inventing savings.

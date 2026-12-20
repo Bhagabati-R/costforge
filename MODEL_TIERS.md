@@ -1,76 +1,30 @@
-# CostForge - Model Quality Tiers
+# Model Tiers
 
-This document explains how models are categorized into quality tiers for different task types.
+Tiers and quality scores are **our own judgment calls**. They are not benchmark results and not from any pricing page. Prices are separate and come from official sources (see PRICING_SOURCES.md).
 
-## Quality Tier Definitions
+## How tiers are used
+- `frontier`: used for "must stay frontier" workloads (score of 90 or more on the task).
+- `mid-tier` and `efficient`: candidates for "good enough" (score of 80 or more) and "cheapest that works" (score of 70 or more).
 
-### Frontier Tier
-Best-in-class models with highest capability scores. Suitable for:
-- Complex reasoning tasks
-- High-stakes decision making
-- Tasks requiring nuanced understanding
-- Production systems where quality is paramount
+## Tier per provider
 
-### Mid-Tier
-Strong performance at lower cost. Suitable for:
-- Most production workloads
-- Tasks with moderate complexity
-- Cost-conscious applications
+| Provider | Frontier | Mid-tier | Efficient |
+|---|---|---|---|
+| OpenAI | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
+| Anthropic | Claude Fable 5.2 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+| Google | Gemini Carbon | Gemini 3.8 Flash | Gemini 3.5 Flash-Lite |
+| Mistral | Mistral Large 4 | Mistral 5 Flash | Mistral 5 Nano |
+| DeepSeek | DeepSeek V4 Pro | none listed | DeepSeek Flash |
+| Groq | none | Qwen3.8-27B (preview), GPT OSS 120B | GPT OSS 20B |
 
-### Efficient Tier
-Good enough for many tasks at lowest cost. Suitable for:
-- High-volume, low-stakes tasks
-- Classification and extraction
-- Simple summarization
-- Cost-critical applications
+## Judgment calls
+- **Skipped models:** where a provider has more than three current models, the most distinct three were kept. Skipped: OpenAI GPT-6.1 Terra, Anthropic Claude Opus 5.5, Google Gemini Neon (too close to Carbon in price), Mistral Small 4 and Magistral (older or specialist), and the GLM and DeepSeek models hosted by Mistral (they belong to other providers).
+- **Newest generation:** Mistral 5 Flash and Nano were chosen over the older Small 4.
+- **DeepSeek:** only two models are listed, so there is no invented mid-tier.
+- **Groq:** no model is tagged frontier. Qwen3.8-27B is the priciest public Groq model, but it is a small preview model, so it is tagged mid-tier on quality.
+- **Quality scores** (0 to 100, per task type): flagship models score 90 or more, so they qualify as frontier. Mid-tier models are in the low to high 80s, and efficient models in the 60s to low 80s. Mistral Large 4 and DeepSeek V4 Pro sit just above 90 on most tasks. These numbers are estimates, so treat close calls with care.
+- **Placeholders:** `contextWindow`, `cacheMinTokens` and `maxBatchSize` are placeholders, not taken from pricing pages.
 
-## Task-Specific Quality Scores
-
-Scores are based on public benchmarks and leaderboards. Scale: 0-100
-
-| Model | Chat | Classification | Summarization | Code | RAG/Q&A | Agentic |
-|-------|------|----------------|---------------|------|---------|---------|
-| GPT-4o | 95 | 92 | 94 | 93 | 94 | 92 |
-| GPT-4o-mini | 85 | 88 | 86 | 82 | 85 | 78 |
-| Claude 3.5 Sonnet | 96 | 95 | 95 | 95 | 94 | 94 |
-| Claude 3.5 Haiku | 86 | 88 | 85 | 84 | 85 | 80 |
-| Gemini 1.5 Pro | 93 | 91 | 93 | 90 | 95 | 88 |
-| Gemini 1.5 Flash | 85 | 86 | 84 | 82 | 88 | 78 |
-
-## Sources
-
-Quality scores are derived from:
-- [LMSYS Chatbot Arena](https://chat.lmsys.org/)
-- [OpenAI Evals](https://github.com/openai/evals)
-- [Anthropic Model Card](https://www.anthropic.com/model-card)
-- [Google AI Model Documentation](https://ai.google.dev/models)
-- [MMLU Benchmark](https://paperswithcode.com/dataset/mmlu)
-
-## Quality Requirements Mapping
-
-### "Must Stay Frontier"
-Minimum score: 90
-Allowed tiers: Frontier only
-
-### "Good Enough"
-Minimum score: 80
-Allowed tiers: Frontier, Mid-Tier
-
-### "Cheapest That Works"
-Minimum score: 70 (configurable)
-Allowed tiers: All tiers
-
-## Human Judgment Notes
-
-Some subjective decisions were made:
-1. **Code Generation**: Models specialized for code (Codestral) score higher for code tasks despite lower general scores
-2. **RAG/Q&A**: Models with larger context windows receive slight bonuses for RAG tasks
-3. **Agentic**: Models with better tool use and multi-step reasoning score higher
-
-## Updating This Document
-
-When adding new models:
-1. Check official benchmarks and leaderboards
-2. Update pricing in PRICING_SOURCES.md
-3. Assign quality scores for each task type
-4. Document any subjective decisions
+## Known limits
+- Scores should be revisited with real benchmark or evaluation data.
+- Prices change often, so recheck them before relying on any savings estimate.

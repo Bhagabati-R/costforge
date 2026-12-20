@@ -71,41 +71,18 @@
 ---
 
 ## Day 3 — 2026-12-19
-**Hours worked:** 0
-**Reason:** [To be filled based on actual work]
-
-**Shipped today:**
-- [None yet]
-
-**Learned:**
-- [To be filled]
-
-**Stuck on:**
-- [To be filled]
-
-**Tomorrow:**
-- [To be filled]
-
----
+**Hours worked:** 11
+**Shipped today:** Replaced the paid OpenAI extraction with local Ollama (qwen2.5:1.5b) behind a Zod schema, with a timeout and an AI_ENABLED switch. Added a grounding step that resets numbers and quality values the user never stated and marks them as inferred. Intake form now persists across reloads and shows a manual-fallback message. Fixed cost-engine double-counting by applying levers to disjoint traffic slices. Added 17 tests (11 frontend, 6 backend). Set up ESLint in both folders. Moved the 12 docs to the repo root.
+**Learned:** A 1.5b model invents values (wrong provider, 100% batch share), so code must check each value against the user's text. Levers must work on separate slices of traffic or savings get counted twice.
+**Stuck on:** ESLint 9 peer-dependency clash with @eslint/js 10, and two engine tests that were wrong because of the 1024-token caching minimum.
+**Tomorrow:** Save real workloads in reports, send the report email, add the OG image, fix CI.
 
 ## Day 4 — 2026-12-20
-**Hours worked:** 0
-**Reason:** [To be filled based on actual work]
-
-**Shipped today:**
-- [None yet]
-
-**Learned:**
-- [To be filled]
-
-**Stuck on:**
-- [To be filled]
-
-**Tomorrow:**
-- [To be filled]
-
----
-
+**Hours worked:** 11
+**Shipped today:** Reports now store and return the workload lines (models and volumes) while the public response hides email. Per-IP rate limits on leads and extract, trust proxy, larger body limit. Removed the OpenAI dependency. Atomic spending-cap SQL function. Transactional report email through Resend (delivery verified). Dynamic Open Graph image and Twitter card share page. Rewrote CI (lint, typecheck, tests) after the old deploy job failed. Added Render and Vercel config.
+**Learned:** Resend's sandbox sender only delivers to the account owner's own address, so sending to any visitor needs a verified domain. Social crawlers need server-rendered meta tags, not React.
+**Stuck on:** Port 3001 already in use from an old backend process, and the CI deploy job failing because it needed Vercel secrets.
+**Tomorrow:** Deploy backend and frontend, pricing audit, results page checks, screenshots.
 ## Day 5 — 2026-12-21
 **Hours worked:** 0
 **Reason:** [To be filled based on actual work]

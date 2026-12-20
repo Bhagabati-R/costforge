@@ -1,151 +1,105 @@
 // ============================================
 // CostForge - Model Data & Pricing
 // ============================================
-// IMPORTANT: All pricing data is sourced from official provider documentation.
-// See PRICING_SOURCES.md for source URLs and verification dates.
-// Prices are in USD per 1 million tokens.
+// IMPORTANT: All prices come from each provider's official pricing page.
+// See PRICING_SOURCES.md for source URLs, dates and the choices made.
+// Prices are in USD per 1 million tokens. Checked 2026-12-20.
+//
+// NOT from pricing pages (our own estimates, see MODEL_TIERS.md):
+//   - taskQualityScores
+//   - qualityTier
+//   - contextWindow, cacheMinTokens, maxBatchSize (placeholders)
+//
+// Where a provider shows no cache or batch price, supportsCaching /
+// supportsBatch is false and the price fields repeat the standard
+// price, so no savings are ever claimed for them.
 
 import type { LLMProvider, Model, QualityTier, TaskType, QualityRequirement } from '../types';
+
+type Scores = Model['taskQualityScores'];
+
+const scores = (
+  chat: number,
+  classification: number,
+  summarization: number,
+  code_generation: number,
+  rag_qa: number,
+  agentic: number
+): Scores => ({ chat, classification, summarization, code_generation, rag_qa, agentic });
 
 // ============================================
 // OPENAI MODELS
 // ============================================
-// Source: https://openai.com/api/pricing/
-// Verified: December 2024
+// Source: OpenAI API pricing page (short-context rates, up to 272,000 input tokens)
+// Cache write = 30-minute write price.
+// Batch = 30% below Standard (page statement for eligible background requests,
+// 2-hour window). Batch/Flex tab was not captured: needs recheck.
 
 const openaiModels: Model[] = [
   {
-    id: 'gpt-4o',
-    name: 'gpt-4o',
-    displayName: 'GPT-4o',
+    id: 'gpt-6.3-astra',
+    name: 'gpt-6.3-astra',
+    displayName: 'GPT-6.3 Astra',
     provider: 'openai',
     qualityTier: 'frontier',
-    contextWindow: 128000,
+    contextWindow: 272000,
     pricing: {
-      inputPerMillion: 2.50,
-      outputPerMillion: 10.00,
-      cacheWritePerMillion: 12.50,
-      cacheReadPerMillion: 1.25,
-      batchInputPerMillion: 1.25,
-      batchOutputPerMillion: 5.00,
+      inputPerMillion: 8.0,
+      outputPerMillion: 40.0,
+      cacheWritePerMillion: 10.0,
+      cacheReadPerMillion: 0.4,
+      batchInputPerMillion: 5.6,
+      batchOutputPerMillion: 28.0,
     },
     supportsCaching: true,
     supportsBatch: true,
     maxBatchSize: 50000,
     cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 95,
-      classification: 92,
-      summarization: 94,
-      code_generation: 93,
-      rag_qa: 94,
-      agentic: 92,
-    },
+    taskQualityScores: scores(95, 92, 94, 93, 94, 92),
     available: true,
   },
   {
-    id: 'gpt-4o-mini',
-    name: 'gpt-4o-mini',
-    displayName: 'GPT-4o Mini',
+    id: 'gpt-6.2-sol',
+    name: 'gpt-6.2-sol',
+    displayName: 'GPT-6.2 Sol',
     provider: 'openai',
     qualityTier: 'mid-tier',
-    contextWindow: 128000,
+    contextWindow: 272000,
     pricing: {
-      inputPerMillion: 0.15,
-      outputPerMillion: 0.60,
-      cacheWritePerMillion: 0.375,
-      cacheReadPerMillion: 0.0375,
-      batchInputPerMillion: 0.075,
-      batchOutputPerMillion: 0.30,
+      inputPerMillion: 2.0,
+      outputPerMillion: 10.0,
+      cacheWritePerMillion: 2.5,
+      cacheReadPerMillion: 0.1,
+      batchInputPerMillion: 1.4,
+      batchOutputPerMillion: 7.0,
     },
     supportsCaching: true,
     supportsBatch: true,
     maxBatchSize: 50000,
     cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 85,
-      classification: 88,
-      summarization: 86,
-      code_generation: 82,
-      rag_qa: 85,
-      agentic: 78,
-    },
+    taskQualityScores: scores(88, 88, 88, 86, 88, 84),
     available: true,
   },
   {
-    id: 'gpt-4-turbo',
-    name: 'gpt-4-turbo',
-    displayName: 'GPT-4 Turbo',
+    id: 'gpt-6-luna',
+    name: 'gpt-6-luna',
+    displayName: 'GPT-6 Luna',
     provider: 'openai',
-    qualityTier: 'frontier',
-    contextWindow: 128000,
+    qualityTier: 'efficient',
+    contextWindow: 272000,
     pricing: {
-      inputPerMillion: 10.00,
-      outputPerMillion: 30.00,
+      inputPerMillion: 0.1,
+      outputPerMillion: 0.5,
+      cacheWritePerMillion: 0.125,
+      cacheReadPerMillion: 0.01,
+      batchInputPerMillion: 0.07,
+      batchOutputPerMillion: 0.35,
     },
-    supportsCaching: false,
+    supportsCaching: true,
     supportsBatch: true,
     maxBatchSize: 50000,
-    taskQualityScores: {
-      chat: 93,
-      classification: 90,
-      summarization: 92,
-      code_generation: 91,
-      rag_qa: 92,
-      agentic: 90,
-    },
-    available: true,
-  },
-  {
-    id: 'o1',
-    name: 'o1',
-    displayName: 'o1',
-    provider: 'openai',
-    qualityTier: 'frontier',
-    contextWindow: 200000,
-    pricing: {
-      inputPerMillion: 15.00,
-      outputPerMillion: 60.00,
-      cacheWritePerMillion: 7.50,
-      cacheReadPerMillion: 7.50,
-    },
-    supportsCaching: true,
-    supportsBatch: false,
     cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 96,
-      classification: 94,
-      summarization: 95,
-      code_generation: 96,
-      rag_qa: 95,
-      agentic: 95,
-    },
-    available: true,
-  },
-  {
-    id: 'o1-mini',
-    name: 'o1-mini',
-    displayName: 'o1 Mini',
-    provider: 'openai',
-    qualityTier: 'mid-tier',
-    contextWindow: 128000,
-    pricing: {
-      inputPerMillion: 1.50,
-      outputPerMillion: 6.00,
-      cacheWritePerMillion: 0.75,
-      cacheReadPerMillion: 0.75,
-    },
-    supportsCaching: true,
-    supportsBatch: false,
-    cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 88,
-      classification: 85,
-      summarization: 86,
-      code_generation: 90,
-      rag_qa: 84,
-      agentic: 82,
-    },
+    taskQualityScores: scores(82, 86, 84, 78, 82, 72),
     available: true,
   },
 ];
@@ -153,176 +107,155 @@ const openaiModels: Model[] = [
 // ============================================
 // ANTHROPIC MODELS
 // ============================================
-// Source: https://www.anthropic.com/pricing
-// Verified: December 2024
+// Source: Claude Platform docs, Pricing page. Cache write = 5-minute write.
+// Haiku 5.5 prices apply to prompts up to 100,000 tokens (longer: higher rate).
+// Note: newer Claude models use a tokenizer that produces about 30% more tokens
+// for the same text, so token counts can differ by model.
 
 const anthropicModels: Model[] = [
   {
-    id: 'claude-3-5-sonnet-20241022',
-    name: 'claude-3-5-sonnet-20241022',
-    displayName: 'Claude 3.5 Sonnet',
+    id: 'claude-fable-5-2',
+    name: 'claude-fable-5-2',
+    displayName: 'Claude Fable 5.2',
     provider: 'anthropic',
     qualityTier: 'frontier',
-    contextWindow: 200000,
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 3.00,
-      outputPerMillion: 15.00,
-      cacheWritePerMillion: 3.75,
-      cacheReadPerMillion: 0.30,
-      batchInputPerMillion: 1.50,
-      batchOutputPerMillion: 7.50,
+      inputPerMillion: 8.0,
+      outputPerMillion: 40.0,
+      cacheWritePerMillion: 10.0,
+      cacheReadPerMillion: 0.2,
+      batchInputPerMillion: 4.0,
+      batchOutputPerMillion: 20.0,
     },
     supportsCaching: true,
     supportsBatch: true,
-    maxBatchSize: 100000,
+    maxBatchSize: 50000,
     cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 96,
-      classification: 95,
-      summarization: 95,
-      code_generation: 95,
-      rag_qa: 94,
-      agentic: 94,
-    },
+    taskQualityScores: scores(95, 92, 95, 94, 95, 94),
     available: true,
   },
   {
-    id: 'claude-3-5-haiku-20241022',
-    name: 'claude-3-5-haiku-20241022',
-    displayName: 'Claude 3.5 Haiku',
+    id: 'claude-sonnet-5-5',
+    name: 'claude-sonnet-5-5',
+    displayName: 'Claude Sonnet 5.5',
+    provider: 'anthropic',
+    qualityTier: 'mid-tier',
+    contextWindow: 128000,
+    pricing: {
+      inputPerMillion: 2.0,
+      outputPerMillion: 10.0,
+      cacheWritePerMillion: 2.5,
+      cacheReadPerMillion: 0.1,
+      batchInputPerMillion: 1.0,
+      batchOutputPerMillion: 5.0,
+    },
+    supportsCaching: true,
+    supportsBatch: true,
+    maxBatchSize: 50000,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(89, 88, 89, 88, 88, 86),
+    available: true,
+  },
+  {
+    id: 'claude-haiku-5-5',
+    name: 'claude-haiku-5-5',
+    displayName: 'Claude Haiku 5.5',
     provider: 'anthropic',
     qualityTier: 'efficient',
-    contextWindow: 200000,
+    contextWindow: 100000,
     pricing: {
-      inputPerMillion: 0.80,
-      outputPerMillion: 4.00,
-      cacheWritePerMillion: 1.00,
-      cacheReadPerMillion: 0.08,
-      batchInputPerMillion: 0.40,
-      batchOutputPerMillion: 2.00,
+      inputPerMillion: 0.1,
+      outputPerMillion: 0.5,
+      cacheWritePerMillion: 0.125,
+      cacheReadPerMillion: 0.01,
+      batchInputPerMillion: 0.05,
+      batchOutputPerMillion: 0.25,
     },
     supportsCaching: true,
     supportsBatch: true,
-    maxBatchSize: 100000,
+    maxBatchSize: 50000,
     cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 86,
-      classification: 88,
-      summarization: 85,
-      code_generation: 84,
-      rag_qa: 85,
-      agentic: 80,
-    },
-    available: true,
-  },
-  {
-    id: 'claude-3-opus-20240229',
-    name: 'claude-3-opus-20240229',
-    displayName: 'Claude 3 Opus',
-    provider: 'anthropic',
-    qualityTier: 'frontier',
-    contextWindow: 200000,
-    pricing: {
-      inputPerMillion: 15.00,
-      outputPerMillion: 75.00,
-      cacheWritePerMillion: 18.75,
-      cacheReadPerMillion: 1.50,
-    },
-    supportsCaching: true,
-    supportsBatch: false,
-    cacheMinTokens: 1024,
-    taskQualityScores: {
-      chat: 95,
-      classification: 93,
-      summarization: 96,
-      code_generation: 92,
-      rag_qa: 95,
-      agentic: 95,
-    },
+    taskQualityScores: scores(82, 86, 84, 78, 82, 72),
     available: true,
   },
 ];
 
 // ============================================
-// GOOGLE GEMINI MODELS
+// GOOGLE MODELS
 // ============================================
-// Source: https://ai.google.dev/pricing
-// Verified: December 2024
+// Source: Gemini Developer API pricing page.
+// Batch = 50% of Standard (page statement; batch tabs not captured).
+// Cache write = input price (no cache-write fee today; from 2027-01-12 cache
+// writes on Gemini 4 models cost 1.25x input).
+// Gemini 3.8 Flash is $0.75 / $3.75 only through 2026-12-31; from 2027-01-01 it
+// is $1.50 / $7.50.
 
 const googleModels: Model[] = [
   {
-    id: 'gemini-1.5-pro',
-    name: 'gemini-1.5-pro',
-    displayName: 'Gemini 1.5 Pro',
+    id: 'gemini-4-carbon',
+    name: 'gemini-4-carbon',
+    displayName: 'Gemini Carbon',
     provider: 'google',
     qualityTier: 'frontier',
-    contextWindow: 2000000,
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 1.25,
-      outputPerMillion: 5.00,
-      cacheWritePerMillion: 2.50,
-      cacheReadPerMillion: 0.3125,
+      inputPerMillion: 4.0,
+      outputPerMillion: 20.0,
+      cacheWritePerMillion: 4.0,
+      cacheReadPerMillion: 0.2,
+      batchInputPerMillion: 2.0,
+      batchOutputPerMillion: 10.0,
     },
     supportsCaching: true,
-    supportsBatch: false,
-    cacheMinTokens: 4096,
-    taskQualityScores: {
-      chat: 93,
-      classification: 91,
-      summarization: 93,
-      code_generation: 90,
-      rag_qa: 95,
-      agentic: 88,
-    },
+    supportsBatch: true,
+    maxBatchSize: 50000,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(94, 91, 94, 92, 94, 91),
     available: true,
   },
   {
-    id: 'gemini-1.5-flash',
-    name: 'gemini-1.5-flash',
-    displayName: 'Gemini 1.5 Flash',
+    id: 'gemini-3.8-flash',
+    name: 'gemini-3.8-flash',
+    displayName: 'Gemini 3.8 Flash',
     provider: 'google',
     qualityTier: 'mid-tier',
-    contextWindow: 1000000,
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.075,
-      outputPerMillion: 0.30,
-      cacheWritePerMillion: 0.1875,
-      cacheReadPerMillion: 0.01875,
+      inputPerMillion: 0.75,
+      outputPerMillion: 3.75,
+      cacheWritePerMillion: 0.75,
+      cacheReadPerMillion: 0.075,
+      batchInputPerMillion: 0.375,
+      batchOutputPerMillion: 1.875,
     },
     supportsCaching: true,
-    supportsBatch: false,
-    cacheMinTokens: 4096,
-    taskQualityScores: {
-      chat: 85,
-      classification: 86,
-      summarization: 84,
-      code_generation: 82,
-      rag_qa: 88,
-      agentic: 78,
-    },
+    supportsBatch: true,
+    maxBatchSize: 50000,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(88, 88, 88, 85, 88, 83),
     available: true,
   },
   {
-    id: 'gemini-2.0-flash',
-    name: 'gemini-2.0-flash',
-    displayName: 'Gemini 2.0 Flash',
+    id: 'gemini-3.5-flash-lite',
+    name: 'gemini-3.5-flash-lite',
+    displayName: 'Gemini 3.5 Flash-Lite',
     provider: 'google',
-    qualityTier: 'mid-tier',
-    contextWindow: 1048576,
+    qualityTier: 'efficient',
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.10,
-      outputPerMillion: 0.40,
+      inputPerMillion: 0.3,
+      outputPerMillion: 2.5,
+      cacheWritePerMillion: 0.3,
+      cacheReadPerMillion: 0.03,
+      batchInputPerMillion: 0.15,
+      batchOutputPerMillion: 1.25,
     },
-    supportsCaching: false,
-    supportsBatch: false,
-    taskQualityScores: {
-      chat: 88,
-      classification: 87,
-      summarization: 86,
-      code_generation: 85,
-      rag_qa: 89,
-      agentic: 82,
-    },
+    supportsCaching: true,
+    supportsBatch: true,
+    maxBatchSize: 50000,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(80, 85, 82, 76, 80, 70),
     available: true,
   },
 ];
@@ -330,77 +263,75 @@ const googleModels: Model[] = [
 // ============================================
 // MISTRAL MODELS
 // ============================================
-// Source: https://mistral.ai/pricing
-// Verified: December 2024
+// Source: Mistral docs, Pricing page (standard rates).
+// Cache write = input price (no cache-write fee shown).
+// Batch tab not captured: batch marked unsupported (no savings claimed).
 
 const mistralModels: Model[] = [
   {
-    id: 'mistral-large-2411',
-    name: 'mistral-large-2411',
-    displayName: 'Mistral Large 2',
+    id: 'mistral-large-4',
+    name: 'mistral-large-4',
+    displayName: 'Mistral Large 4',
     provider: 'mistral',
     qualityTier: 'frontier',
     contextWindow: 128000,
     pricing: {
-      inputPerMillion: 2.00,
-      outputPerMillion: 6.00,
+      inputPerMillion: 0.7,
+      outputPerMillion: 2.1,
+      cacheWritePerMillion: 0.7,
+      cacheReadPerMillion: 0.07,
+      batchInputPerMillion: 0.7,
+      batchOutputPerMillion: 2.1,
     },
-    supportsCaching: false,
+    supportsCaching: true,
     supportsBatch: false,
-    taskQualityScores: {
-      chat: 92,
-      classification: 90,
-      summarization: 91,
-      code_generation: 91,
-      rag_qa: 90,
-      agentic: 89,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(91, 90, 91, 90, 91, 88),
     available: true,
   },
   {
-    id: 'mistral-small-2409',
-    name: 'mistral-small-2409',
-    displayName: 'Mistral Small',
+    id: 'mistral-5-flash',
+    name: 'mistral-5-flash',
+    displayName: 'Mistral 5 Flash',
+    provider: 'mistral',
+    qualityTier: 'mid-tier',
+    contextWindow: 128000,
+    pricing: {
+      inputPerMillion: 0.21,
+      outputPerMillion: 0.6,
+      cacheWritePerMillion: 0.21,
+      cacheReadPerMillion: 0.025,
+      batchInputPerMillion: 0.21,
+      batchOutputPerMillion: 0.6,
+    },
+    supportsCaching: true,
+    supportsBatch: false,
+    maxBatchSize: 0,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(82, 84, 83, 80, 82, 76),
+    available: true,
+  },
+  {
+    id: 'mistral-5-nano',
+    name: 'mistral-5-nano',
+    displayName: 'Mistral 5 Nano',
     provider: 'mistral',
     qualityTier: 'efficient',
     contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.20,
-      outputPerMillion: 0.60,
+      inputPerMillion: 0.105,
+      outputPerMillion: 0.3,
+      cacheWritePerMillion: 0.105,
+      cacheReadPerMillion: 0.0125,
+      batchInputPerMillion: 0.105,
+      batchOutputPerMillion: 0.3,
     },
-    supportsCaching: false,
+    supportsCaching: true,
     supportsBatch: false,
-    taskQualityScores: {
-      chat: 82,
-      classification: 84,
-      summarization: 81,
-      code_generation: 79,
-      rag_qa: 82,
-      agentic: 75,
-    },
-    available: true,
-  },
-  {
-    id: 'codestral-2405',
-    name: 'codestral-2405',
-    displayName: 'Codestral',
-    provider: 'mistral',
-    qualityTier: 'mid-tier',
-    contextWindow: 32000,
-    pricing: {
-      inputPerMillion: 0.30,
-      outputPerMillion: 0.90,
-    },
-    supportsCaching: false,
-    supportsBatch: false,
-    taskQualityScores: {
-      chat: 75,
-      classification: 78,
-      summarization: 74,
-      code_generation: 92,
-      rag_qa: 72,
-      agentic: 68,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(74, 80, 77, 70, 74, 62),
     available: true,
   },
 ];
@@ -408,144 +339,138 @@ const mistralModels: Model[] = [
 // ============================================
 // DEEPSEEK MODELS
 // ============================================
-// Source: https://platform.deepseek.com/api-docs/pricing/
-// Verified: December 2024
+// Source: DeepSeek API docs, Models & Pricing.
+// Peak rates used (off-peak is half). Cache write = input price.
+// DeepSeek lists no mid-tier model; only two models here. No batch pricing.
 
 const deepseekModels: Model[] = [
   {
-    id: 'deepseek-chat',
-    name: 'deepseek-chat',
-    displayName: 'DeepSeek Chat',
+    id: 'deepseek-v4-pro',
+    name: 'deepseek-v4-pro',
+    displayName: 'DeepSeek V4 Pro',
     provider: 'deepseek',
-    qualityTier: 'mid-tier',
-    contextWindow: 64000,
+    qualityTier: 'frontier',
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.14,
-      outputPerMillion: 0.28,
-      cacheWritePerMillion: 0.14,
-      cacheReadPerMillion: 0.014,
+      inputPerMillion: 1.32,
+      outputPerMillion: 3.96,
+      cacheWritePerMillion: 1.32,
+      cacheReadPerMillion: 0.044,
+      batchInputPerMillion: 1.32,
+      batchOutputPerMillion: 3.96,
     },
     supportsCaching: true,
     supportsBatch: false,
-    cacheMinTokens: 64,
-    taskQualityScores: {
-      chat: 88,
-      classification: 86,
-      summarization: 85,
-      code_generation: 87,
-      rag_qa: 84,
-      agentic: 80,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(91, 90, 91, 91, 90, 88),
     available: true,
   },
   {
-    id: 'deepseek-reasoner',
-    name: 'deepseek-reasoner',
-    displayName: 'DeepSeek Reasoner',
+    id: 'deepseek-flash',
+    name: 'deepseek-flash',
+    displayName: 'DeepSeek Flash',
     provider: 'deepseek',
-    qualityTier: 'frontier',
-    contextWindow: 64000,
+    qualityTier: 'efficient',
+    contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.55,
-      outputPerMillion: 2.19,
-      cacheWritePerMillion: 0.55,
-      cacheReadPerMillion: 0.14,
+      inputPerMillion: 0.3,
+      outputPerMillion: 1.2,
+      cacheWritePerMillion: 0.3,
+      cacheReadPerMillion: 0.006,
+      batchInputPerMillion: 0.3,
+      batchOutputPerMillion: 1.2,
     },
     supportsCaching: true,
     supportsBatch: false,
-    cacheMinTokens: 64,
-    taskQualityScores: {
-      chat: 91,
-      classification: 89,
-      summarization: 90,
-      code_generation: 94,
-      rag_qa: 88,
-      agentic: 85,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 1024,
+    taskQualityScores: scores(82, 84, 83, 80, 81, 74),
     available: true,
   },
 ];
 
 // ============================================
-// GROQ MODELS (Hosted Open-Weight)
+// GROQ MODELS
 // ============================================
-// Source: https://wow.groq.com/pricing/
-// Verified: December 2024
+// Source: Groq docs, Models page. No cache or batch prices shown, so both are
+// marked unsupported (no savings claimed). Llama and Mixtral models were removed
+// because Groq now lists them as "Contact Sales" with no public price.
+// Qwen3.8-27B is a PREVIEW model and can be discontinued at short notice.
+// It is the priciest public Groq model but is tagged mid-tier on quality,
+// so Groq has no frontier-tier model here.
 
 const groqModels: Model[] = [
   {
-    id: 'llama-3.3-70b-versatile',
-    name: 'llama-3.3-70b-versatile',
-    displayName: 'Llama 3.3 70B',
+    id: 'qwen/qwen3.8-27b',
+    name: 'qwen/qwen3.8-27b',
+    displayName: 'Qwen3.8-27B (preview)',
     provider: 'groq',
     qualityTier: 'mid-tier',
     contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.59,
-      outputPerMillion: 0.79,
+      inputPerMillion: 0.8,
+      outputPerMillion: 4.0,
+      cacheWritePerMillion: 0.8,
+      cacheReadPerMillion: 0.8,
+      batchInputPerMillion: 0.8,
+      batchOutputPerMillion: 4.0,
     },
     supportsCaching: false,
     supportsBatch: false,
-    taskQualityScores: {
-      chat: 86,
-      classification: 85,
-      summarization: 84,
-      code_generation: 86,
-      rag_qa: 85,
-      agentic: 78,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 0,
+    taskQualityScores: scores(83, 84, 83, 82, 82, 76),
     available: true,
   },
   {
-    id: 'llama-3.1-8b-instant',
-    name: 'llama-3.1-8b-instant',
-    displayName: 'Llama 3.1 8B',
+    id: 'openai/gpt-oss-120b',
+    name: 'openai/gpt-oss-120b',
+    displayName: 'GPT OSS 120B',
+    provider: 'groq',
+    qualityTier: 'mid-tier',
+    contextWindow: 128000,
+    pricing: {
+      inputPerMillion: 0.33,
+      outputPerMillion: 0.71,
+      cacheWritePerMillion: 0.33,
+      cacheReadPerMillion: 0.33,
+      batchInputPerMillion: 0.33,
+      batchOutputPerMillion: 0.71,
+    },
+    supportsCaching: false,
+    supportsBatch: false,
+    maxBatchSize: 0,
+    cacheMinTokens: 0,
+    taskQualityScores: scores(84, 85, 84, 82, 83, 78),
+    available: true,
+  },
+  {
+    id: 'openai/gpt-oss-20b',
+    name: 'openai/gpt-oss-20b',
+    displayName: 'GPT OSS 20B',
     provider: 'groq',
     qualityTier: 'efficient',
     contextWindow: 128000,
     pricing: {
-      inputPerMillion: 0.05,
-      outputPerMillion: 0.08,
+      inputPerMillion: 0.17,
+      outputPerMillion: 0.36,
+      cacheWritePerMillion: 0.17,
+      cacheReadPerMillion: 0.17,
+      batchInputPerMillion: 0.17,
+      batchOutputPerMillion: 0.36,
     },
     supportsCaching: false,
     supportsBatch: false,
-    taskQualityScores: {
-      chat: 75,
-      classification: 78,
-      summarization: 73,
-      code_generation: 74,
-      rag_qa: 74,
-      agentic: 65,
-    },
-    available: true,
-  },
-  {
-    id: 'mixtral-8x7b-32768',
-    name: 'mixtral-8x7b-32768',
-    displayName: 'Mixtral 8x7B',
-    provider: 'groq',
-    qualityTier: 'mid-tier',
-    contextWindow: 32768,
-    pricing: {
-      inputPerMillion: 0.24,
-      outputPerMillion: 0.24,
-    },
-    supportsCaching: false,
-    supportsBatch: false,
-    taskQualityScores: {
-      chat: 80,
-      classification: 82,
-      summarization: 79,
-      code_generation: 81,
-      rag_qa: 78,
-      agentic: 72,
-    },
+    maxBatchSize: 0,
+    cacheMinTokens: 0,
+    taskQualityScores: scores(76, 80, 78, 72, 76, 64),
     available: true,
   },
 ];
 
 // ============================================
-// AGGREGATE MODEL DATA
+// EXPORTS & HELPERS
 // ============================================
 
 export const ALL_MODELS: Model[] = [
@@ -594,24 +519,23 @@ export function getEligibleModels(
   minQualityScore: number = 70
 ): Model[] {
   let qualityThreshold: number;
-  
   switch (qualityRequirement) {
     case 'must_stay_frontier':
       qualityThreshold = 90;
-      return ALL_MODELS.filter(m => 
-        m.qualityTier === 'frontier' && 
+      return ALL_MODELS.filter(m =>
+        m.qualityTier === 'frontier' &&
         m.available &&
         (m.taskQualityScores[taskType] ?? 0) >= qualityThreshold
       );
     case 'good_enough':
       qualityThreshold = 80;
-      return ALL_MODELS.filter(m => 
+      return ALL_MODELS.filter(m =>
         m.available &&
         (m.taskQualityScores[taskType] ?? 0) >= qualityThreshold
       );
     case 'cheapest_that_works':
       qualityThreshold = minQualityScore;
-      return ALL_MODELS.filter(m => 
+      return ALL_MODELS.filter(m =>
         m.available &&
         (m.taskQualityScores[taskType] ?? 0) >= qualityThreshold
       );

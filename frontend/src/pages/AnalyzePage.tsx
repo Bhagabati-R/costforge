@@ -37,7 +37,7 @@ export function AnalyzePage() {
     defaultValues: {
       workloads: [{
         provider: 'openai',
-        modelId: 'gpt-4o',
+        modelId: 'gpt-6.2-sol',
         monthlyRequests: 10000,
         avgInputTokens: 500,
         avgOutputTokens: 200,
@@ -238,7 +238,7 @@ export function AnalyzePage() {
                 variant="secondary"
                 onClick={() => append({
                   provider: 'openai',
-                  modelId: 'gpt-4o-mini',
+                  modelId: 'gpt-6-luna',
                   monthlyRequests: 5000,
                   avgInputTokens: 300,
                   avgOutputTokens: 100,

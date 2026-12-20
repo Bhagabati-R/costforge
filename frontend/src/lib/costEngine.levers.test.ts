@@ -11,7 +11,7 @@ import type { WorkloadLine } from '../types';
 const workload: WorkloadLine = {
   id: 'levers-1',
   provider: 'openai',
-  modelId: 'gpt-4o',
+  modelId: 'gpt-6.2-sol',
   monthlyRequests: 10000,
   avgInputTokens: 3000,
   avgOutputTokens: 200,
@@ -23,15 +23,15 @@ const workload: WorkloadLine = {
 
 describe('Cost engine levers', () => {
   it('batch savings equal the list-vs-batch price gap on the eligible share', () => {
-    const model = getModelById('gpt-4o')!;
-    // 5,000 requests * (500 in * ($2.50-$1.25) + 200 out * ($10-$5)) / 1M = $8.125
+    const model = getModelById('gpt-6.2-sol')!;
+    // 5,000 requests * (500 in * ($2.00-$1.40) + 200 out * ($10-$7)) / 1M = $4.5
     const step = calculateBatchSavings(model, 10000, 500, 200, 50);
     expect(step.applicable).toBe(true);
-    expect(step.savings).toBeCloseTo(8.125, 3);
+    expect(step.savings).toBeCloseTo(4.5, 3);
   });
 
   it('caching savings are positive, below the input cost, and need a long enough prefix', () => {
-    const model = getModelById('gpt-4o')!;
+    const model = getModelById('gpt-6.2-sol')!;
     const step = calculateCachingSavings(model, 10000, 2000, 200, 50);
     expect(step.applicable).toBe(true);
     expect(step.savings).toBeGreaterThan(0);

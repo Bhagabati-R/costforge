@@ -9,28 +9,28 @@ import type { WorkloadLine } from '../types';
 
 describe('Cost Engine', () => {
   describe('calculateMonthlyCost', () => {
-    it('should calculate correct cost for GPT-4o', () => {
-      const model = getModelById('gpt-4o')!;
+    it('should calculate correct cost for GPT-6.2 Sol', () => {
+      const model = getModelById('gpt-6.2-sol')!;
       const cost = calculateMonthlyCost(model, 10000, 1000, 500);
       
-      // Input: 10,000 * 1,000 = 10M tokens * $2.50/1M = $25
+      // Input: 10,000 * 1,000 = 10M tokens * $2.00/1M = $20
       // Output: 10,000 * 500 = 5M tokens * $10.00/1M = $50
-      // Total: $75
-      expect(cost).toBeCloseTo(75, 1);
+      // Total: $70
+      expect(cost).toBeCloseTo(70, 1);
     });
 
-    it('should calculate correct cost for Claude 3.5 Sonnet', () => {
-      const model = getModelById('claude-3-5-sonnet-20241022')!;
+    it('should calculate correct cost for Claude Fable 5.2', () => {
+      const model = getModelById('claude-fable-5-2')!;
       const cost = calculateMonthlyCost(model, 10000, 1000, 500);
       
-      // Input: 10M * $3.00/1M = $30
-      // Output: 5M * $15.00/1M = $75
-      // Total: $105
-      expect(cost).toBeCloseTo(105, 1);
+      // Input: 10M * $8.00/1M = $80
+      // Output: 5M * $40.00/1M = $200
+      // Total: $280
+      expect(cost).toBeCloseTo(280, 1);
     });
 
     it('should return 0 for zero requests', () => {
-      const model = getModelById('gpt-4o')!;
+      const model = getModelById('gpt-6.2-sol')!;
       const cost = calculateMonthlyCost(model, 0, 1000, 500);
       expect(cost).toBe(0);
     });
@@ -40,7 +40,7 @@ describe('Cost Engine', () => {
     const baseWorkload: WorkloadLine = {
       id: 'test-1',
       provider: 'openai',
-      modelId: 'gpt-4o',
+      modelId: 'gpt-6.2-sol',
       monthlyRequests: 10000,
       avgInputTokens: 500,
       avgOutputTokens: 200,
@@ -74,7 +74,7 @@ describe('Cost Engine', () => {
         {
           id: 'w1',
           provider: 'openai',
-          modelId: 'gpt-4o',
+          modelId: 'gpt-6.2-sol',
           monthlyRequests: 10000,
           avgInputTokens: 500,
           avgOutputTokens: 200,
@@ -86,7 +86,7 @@ describe('Cost Engine', () => {
         {
           id: 'w2',
           provider: 'anthropic',
-          modelId: 'claude-3-5-sonnet-20241022',
+          modelId: 'claude-fable-5-2',
           monthlyRequests: 5000,
           avgInputTokens: 1000,
           avgOutputTokens: 500,
