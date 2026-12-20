@@ -37,7 +37,7 @@ Full list with captions: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 
 ## Demo Video
 
-[Demo video: link to be added]
+[Watch the demo video](https://drive.google.com/file/d/1uwKYablIikX0iYobWioNcLbImKi9Ho-i/view?usp=drivesdk)
 
 ## Features
 
