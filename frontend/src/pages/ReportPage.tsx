@@ -45,7 +45,7 @@ export function ReportPage() {
   useEffect(() => {
     const fetchReport = async () => {
       try {
-        const response = await fetch(`/api/reports/${id}`);
+        const response = await fetch((import.meta.env.VITE_API_URL || '') + `/api/reports/${id}`);
         const data = await response.json();
 
         if (!response.ok || !data.success) {
