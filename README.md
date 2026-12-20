@@ -126,7 +126,7 @@ GROQ_API_KEY=optional_hosted_ai_key
 - All prices come from the providers' official pricing pages. Source URLs and verification dates are in [PRICING_SOURCES.md](PRICING_SOURCES.md).
 - Quality scores and tier assignments are my own estimates, not benchmark results. The reasoning is in [MODEL_TIERS.md](MODEL_TIERS.md).
 - Context window, cache minimum tokens and max batch size values are placeholders, because they are not on the pricing pages.
-- OpenAI batch prices are derived from the page's statement that batch is 30% below standard pricing.
+- OpenAI batch prices are half of the standard prices, as stated on the pricing page (Batch -50%).
 
 ## Customer Conversations
 
