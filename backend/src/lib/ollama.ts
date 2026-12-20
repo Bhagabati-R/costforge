@@ -5,6 +5,8 @@ const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:1.5b';
 const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 60000);
 const MAX_LINES = 10;
+const GROQ_URL = process.env.GROQ_URL || 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
 
 const PROVIDERS = ['openai', 'anthropic', 'google', 'mistral', 'deepseek', 'groq'] as const;
 const TASKS = ['chat', 'classification', 'summarization', 'code_generation', 'rag_qa', 'agentic'] as const;
@@ -112,28 +114,46 @@ export async function extractWorkloads(text: string): Promise<ExtractionResult> 
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${OLLAMA_URL}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: OLLAMA_MODEL,
-        stream: false,
-        format: 'json',
-        options: { temperature: 0, num_predict: 800 },
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: text },
-        ],
-      }),
-    });
-
+    const groqKey = process.env.GROQ_API_KEY;
+    const messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: text },
+    ];
+    const response = groqKey
+      ? await fetch(GROQ_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            temperature: 0,
+            max_tokens: 2000,
+            response_format: { type: 'json_object' },
+            ...(GROQ_MODEL.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+            messages,
+          }),
+        })
+      : await fetch(`${OLLAMA_URL}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: OLLAMA_MODEL,
+            stream: false,
+            format: 'json',
+            options: { temperature: 0, num_predict: 800 },
+            messages,
+          }),
+        });
     if (!response.ok) {
       return fail('unavailable', 'The AI service is not available right now. Please fill in the form manually.', text);
     }
 
-    const body = (await response.json()) as { message?: { content?: string } };
-    const content = body.message?.content;
+    const body = (await response.json()) as {
+      message?: { content?: string };
+      choices?: { message?: { content?: string } }[];
+    };
+    const content = groqKey ? body.choices?.[0]?.message?.content : body.message?.content;
     if (!content) {
       return fail('invalid_output', 'The AI returned an empty answer. Please fill in the form manually.', text);
     }
