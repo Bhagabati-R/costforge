@@ -72,7 +72,8 @@ export function ReportPage() {
 
   const shareReport = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      const apiBase = import.meta.env.VITE_API_URL || window.location.origin;
+      await navigator.clipboard.writeText(apiBase + '/share/' + id);
       setCopied(true);
     } catch {
       setError('Unable to copy report link.');
