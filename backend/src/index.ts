@@ -29,11 +29,13 @@ import workloadRoutes from './routes/workload.js';
 import reportRoutes from './routes/report.js';
 import leadRoutes from './routes/lead.js';
 import extractRoutes from './routes/extract.js';
+import shareRoutes from './routes/share.js';
 
 app.use('/api/workloads', workloadRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/extract', extractRoutes);
+app.use('/', shareRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
