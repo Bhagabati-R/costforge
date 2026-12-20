@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase } from './supabase.js';
 
 const DAILY_CAP_USD = parseFloat(process.env.DAILY_SPENDING_CAP || '5');
 
@@ -28,28 +28,8 @@ export async function checkSpendingCap(): Promise<{ allowed: boolean; remaining:
 
 export async function recordSpending(amount: number): Promise<void> {
   const today = new Date().toISOString().split('T')[0];
-  
-  // Try to update existing record
-  const { error: updateError } = await supabase
-    .from('daily_spending')
-    .update({
-      amount_spent: supabase.rpc('increment_spending', { amount }),
-      request_count: supabase.rpc('increment_count'),
-    })
-    .eq('date', today);
-  
-  if (updateError) {
-    // Insert new record
-    const { error: insertError } = await supabase
-      .from('daily_spending')
-      .insert({
-        date: today,
-        amount_spent: amount,
-        request_count: 1,
-      });
-    
-    if (insertError) {
-      console.error('Error recording spending:', insertError);
-    }
+  const { error } = await supabase.rpc('increment_daily_spending', { p_date: today, p_amount: amount });
+  if (error) {
+    console.error('Error recording spending:', error);
   }
 }

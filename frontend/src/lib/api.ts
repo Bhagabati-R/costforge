@@ -15,19 +15,19 @@ export async function api<T>(
       },
     });
     return await res.json();
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Network error' };
   }
 }
 
 export const workloadApi = {
-  calculate: (workloads: any[]) =>
+  calculate: (workloads: unknown[]) =>
     api('/workloads/calculate', { method: 'POST', body: JSON.stringify({ workloads }) }),
 };
 
 export const reportApi = {
   get: (id: string) => api(`/reports/${id}`),
-  create: (data: any) => api('/reports', { method: 'POST', body: JSON.stringify(data) }),
+  create: (data: unknown) => api('/reports', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 export const leadApi = {

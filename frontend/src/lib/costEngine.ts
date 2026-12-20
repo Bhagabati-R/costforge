@@ -247,7 +247,7 @@ export function calculateRoutingSavings(
 
   const baselineCost = calculateMonthlyCost(model, monthlyRequests, avgInputTokens, avgOutputTokens);
   
-  const smallerModels = getEligibleModels(taskType as any, 'cheapest_that_works', MIN_VIABLE_QUALITY_SCORE)
+  const smallerModels = getEligibleModels(taskType as Parameters<typeof getEligibleModels>[0], 'cheapest_that_works', MIN_VIABLE_QUALITY_SCORE)
     .filter(m => m.qualityTier === 'efficient' || (m.qualityTier === 'mid-tier' && m.pricing.inputPerMillion < model.pricing.inputPerMillion));
 
   if (smallerModels.length === 0) {

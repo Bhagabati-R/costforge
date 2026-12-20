@@ -16,7 +16,7 @@ export function ResultsPage() {
     const stored = localStorage.getItem('costforge_workloads');
     if (stored) {
       try {
-        const workloads: WorkloadLine[] = JSON.parse(stored).map((w: any, i: number) => ({
+        const workloads: WorkloadLine[] = JSON.parse(stored).map((w: Omit<WorkloadLine, "id">, i: number) => ({
           ...w,
           id: `workload-${i}`,
         }));
@@ -35,7 +35,7 @@ export function ResultsPage() {
       const res = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, results, totals }),
+        body: JSON.stringify({ email, results, totals, workloads: JSON.parse(localStorage.getItem('costforge_workloads') || '[]') }),
       });
       const data = await res.json();
       if (data.success) {

@@ -20,7 +20,7 @@ router.post('/calculate', async (req, res) => {
     const workloads = z.array(WorkloadSchema).parse(req.body.workloads);
     // Cost calculation will be imported from lib
     res.json({ success: true, data: { workloads, message: 'Calculation endpoint ready' } });
-  } catch (error) {
+  } catch {
     res.status(400).json({ success: false, error: 'Invalid workload data' });
   }
 });
