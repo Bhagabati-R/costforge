@@ -33,7 +33,7 @@ Full list with captions: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 *Public share page for a saved report.*
 
 ![Lighthouse report](docs/screenshots/10-lighthouse.png)
-*Lighthouse report on the live site.*
+*Lighthouse report on the live site: Performance 91, Accessibility 100, Best Practices 100, SEO 91.*
 
 ## Demo Video
 
@@ -158,4 +158,4 @@ Four conversations were held with students and developers who use LLM APIs. The 
 - Report emails use the Resend sandbox sender, which only delivers to the account owner's address. Sending to any visitor needs a verified domain.
 - The share preview image is an SVG. Some social networks (X, LinkedIn) ignore SVG images in link previews.
 - On the hosted demo, text typed into the AI intake box is sent to Groq. Locally it stays on your machine with Ollama.
-- Not built
+- Price drop alerts are not built. The save form only stores your email and the report.
