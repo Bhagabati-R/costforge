@@ -4,7 +4,8 @@ import { Navbar } from '../components/layout/Navbar';
 import { Button, Card, Badge, Input } from '../components/ui';
 import { calculateReport } from '../lib/costEngine';
 import type { WorkloadLine, WorkloadOptimizationResult } from '../types';
-import { TrendingDown, DollarSign, ArrowRight } from 'lucide-react';
+import { DollarSign, ArrowRight } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export function ResultsPage() {
   const navigate = useNavigate();
@@ -48,6 +49,18 @@ export function ResultsPage() {
 
   const formatCurrency = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
+  const LEVERS: Array<{ step: string; label: string }> = [
+    { step: 'Model Substitution', label: 'Downgrade' },
+    { step: 'Prompt Caching', label: 'Caching' },
+    { step: 'Batch Processing', label: 'Batch' },
+    { step: 'Intelligent Routing', label: 'Routing' },
+    { step: 'Meterline Committed Capacity', label: 'Meterline 20%' },
+  ];
+  const leverData = LEVERS.map(({ step, label }) => ({
+    name: label,
+    savings: Math.round(results.reduce((sum, r) => sum + (r.optimizationSteps.find((s) => s.name === step)?.savings ?? 0), 0) * 100) / 100,
+  }));
+
   return (
     <div role="main" className="min-h-screen bg-slate-50">
       <Navbar />
@@ -80,16 +93,26 @@ export function ResultsPage() {
             </Card>
           </div>
 
-          {/* Savings Breakdown Chart Placeholder */}
+          {/* Savings by lever */}
           <Card className="mb-8">
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">Savings Breakdown</h2>
-            <div className="h-64 bg-gradient-to-r from-slate-50 to-slate-100 rounded-lg flex items-center justify-center">
-              <div className="text-center">
-                <TrendingDown className="w-12 h-12 text-accent-500 mx-auto mb-2" />
-                <p className="text-slate-500">Savings visualization will render here</p>
-                <p className="text-sm text-slate-600">Model substitution, caching, batch, routing</p>
-              </div>
+            <h2 className="text-lg font-semibold text-slate-900 mb-4">Savings Breakdown by Lever</h2>
+            <div role="img" aria-label={'Monthly savings by lever: ' + leverData.map((d) => d.name + ' ' + formatCurrency(d.savings)).join(', ')} className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={leverData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis tickFormatter={(v: number) => '$' + v} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Bar dataKey="savings" fill="#047857" />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+            <ul className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm text-slate-700">
+              {leverData.map((d) => (
+                <li key={d.name}><span className="font-medium">{d.name}:</span> {formatCurrency(d.savings)}</li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-slate-600">Levers are applied in order (downgrade, caching, batch, routing, then the assumed flat 20% Meterline discount), each on the cost left by the one before.</p>
           </Card>
 
           {/* Workload Results */}
@@ -132,6 +155,20 @@ export function ResultsPage() {
                 <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">
                   <strong>Recommendation:</strong> {result.recommendation}
                 </p>
+                {result.topAlternatives.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-slate-900 mb-2">Top alternatives</h4>
+                    <ul className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {result.topAlternatives.slice(0, 3).map((alt) => (
+                        <li key={alt.model.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                          <p className="font-semibold text-slate-900">{alt.model.displayName}</p>
+                          <p className="text-slate-700">{formatCurrency(alt.monthlyCost)}/month | {alt.qualityTier}</p>
+                          <p className="text-slate-600 mt-1">{alt.tradeoffs[0] ?? alt.advantages[0] ?? ''}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </Card>
             ))}
           </div>
@@ -156,7 +193,17 @@ export function ResultsPage() {
             </div>
           </Card>
 
-          {/* High Savings Message */}
+          {/* Small savings: be honest */}
+          {results.length > 0 && totals.monthlySavings < 50 && (
+            <Card className="mt-6 bg-slate-100 border-slate-300">
+              <h3 className="font-semibold text-slate-900">Your setup is already close to efficient</h3>
+              <p className="text-sm text-slate-700">
+                We found about {formatCurrency(totals.monthlySavings)}/month in savings, so there is not much to gain right now and we will not invent more.
+                Enter your email above to be told when prices drop for your stack.
+              </p>
+            </Card>
+          )}
+{/* High Savings Message */}
           {totals.monthlySavings > 1000 && (
             <Card className="mt-6 bg-accent-50 border-accent-200">
               <div className="flex items-start gap-4">
