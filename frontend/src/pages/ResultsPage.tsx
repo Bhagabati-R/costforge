@@ -49,7 +49,7 @@ export function ResultsPage() {
   const formatCurrency = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div role="main" className="min-h-screen bg-slate-50">
       <Navbar />
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-6xl mx-auto">
@@ -87,7 +87,7 @@ export function ResultsPage() {
               <div className="text-center">
                 <TrendingDown className="w-12 h-12 text-accent-500 mx-auto mb-2" />
                 <p className="text-slate-500">Savings visualization will render here</p>
-                <p className="text-sm text-slate-400">Model substitution, caching, batch, routing</p>
+                <p className="text-sm text-slate-600">Model substitution, caching, batch, routing</p>
               </div>
             </div>
           </Card>

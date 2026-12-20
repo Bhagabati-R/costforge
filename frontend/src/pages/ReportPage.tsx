@@ -93,7 +93,7 @@ export function ReportPage() {
 
   if (error || !report) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div role="main" className="min-h-screen bg-slate-50">
         <Navbar />
         <div className="pt-32 px-4 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Report unavailable</h1>
@@ -104,7 +104,7 @@ export function ReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div role="main" className="min-h-screen bg-slate-50">
       <Navbar />
 
       <div className="pt-24 pb-16 px-4">
@@ -117,7 +117,7 @@ export function ReportPage() {
               LLM Cost Analysis
             </h1>
             <p className="text-slate-500">Report ID: {report.id}</p>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               Created {new Date(report.createdAt).toLocaleString()}
             </p>
           </div>

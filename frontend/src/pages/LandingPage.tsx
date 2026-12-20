@@ -14,7 +14,7 @@ const scrollToSection = (id: string) => {
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div role="main" className="min-h-screen bg-slate-50">
       <Navbar />
       
       {/* Hero Section */}
@@ -62,7 +62,7 @@ export function LandingPage() {
                   <p className="text-3xl font-bold text-primary-700">70%</p>
                 </div>
               </div>
-              <div className="h-48 bg-gradient-to-r from-slate-100 to-slate-50 rounded-xl flex items-center justify-center text-slate-400">
+              <div className="h-48 bg-gradient-to-r from-slate-100 to-slate-50 rounded-xl flex items-center justify-center text-slate-600">
                 [ Savings Breakdown Chart ]
               </div>
             </div>
