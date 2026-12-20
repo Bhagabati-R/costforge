@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase.js';
+import { sendReportEmail } from '../lib/email.js';
 
 const router = Router();
 
@@ -66,11 +67,14 @@ router.post('/', async (req, res) => {
 
     if (reportError) throw reportError;
 
+    const emailSent = await sendReportEmail(email, report.public_id, totals.monthlySavings);
+
     return res.status(201).json({
       success: true,
       data: {
         reportId: report.public_id,
         message: 'Report saved successfully',
+        emailSent,
       },
     });
   } catch (error) {
