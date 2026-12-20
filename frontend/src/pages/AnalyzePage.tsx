@@ -118,7 +118,7 @@ export function AnalyzePage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <div className="pt-24 pb-16 px-4">
+      <div role="main" className="pt-24 pb-16 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-slate-900 mb-2">Analyze Your LLM Costs</h1>
@@ -167,11 +167,11 @@ export function AnalyzePage() {
                         size="sm"
                         onClick={() => append({ ...watchedWorkloads[index], provider: watchedWorkloads[index].provider })}
                       >
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4" aria-hidden="true" /><span className="sr-only">Duplicate workload</span>
                       </Button>
                       {fields.length > 1 && (
                         <Button type="button" variant="ghost" size="sm" onClick={() => remove(index)}>
-                          <Trash2 className="w-4 h-4 text-red-500" />
+                          <Trash2 className="w-4 h-4 text-red-500" aria-hidden="true" /><span className="sr-only">Remove workload</span>
                         </Button>
                       )}
                     </div>
