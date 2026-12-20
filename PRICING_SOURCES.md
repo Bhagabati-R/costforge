@@ -5,8 +5,8 @@ All prices are USD per 1 million tokens, copied from each provider's own pricing
 
 | Provider | Source page | Models used |
 |---|---|---|
-| OpenAI | OpenAI Developers, API Pricing page (URL: `[ADD ADDRESS FROM BROWSER]`) | gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna |
-| Anthropic | Claude Platform docs, Pricing page (URL: `[ADD ADDRESS FROM BROWSER]`) | Claude Fable 5.2, Sonnet 5.5, Haiku 5.5 |
+| OpenAI | OpenAI Developers, API Pricing page (URL: `https://developers.openai.com/api/docs/pricing`) | gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna |
+| Anthropic | Claude Platform docs, Pricing page (URL: `https://platform.claude.com/docs/en/about-claude/pricing`) | Claude Fable 5.2, Sonnet 5.5, Haiku 5.5 |
 | Google | https://ai.google.dev/gemini-api/docs/pricing | Gemini Carbon, 3.8 Flash, 3.5 Flash-Lite |
 | Mistral | https://docs.mistral.ai/inference/pricing | Mistral Large 4, Mistral 5 Flash, Mistral 5 Nano |
 | DeepSeek | https://api-docs.deepseek.com/quick_start/pricing | DeepSeek V4 Pro, DeepSeek Flash |
@@ -40,7 +40,7 @@ All prices are USD per 1 million tokens, copied from each provider's own pricing
 
 **OpenAI**
 - Short-context rates are used (up to 272,000 input tokens). Above that, higher "Long" rates apply to the whole request.
-- Batch prices are derived from the page's statement that eligible background requests cost 30% less than Standard (2-hour window). The Batch/Flex tab was not captured, so **recheck** this.
+- Batch prices are taken from the Batch table on the OpenAI pricing page (exactly half of Standard), checked 2026-12-20.
 - Regional processing adds 10% and is not included.
 - GPT-6.1 Terra ($1 / $5) exists but is skipped to keep three clear tiers.
 

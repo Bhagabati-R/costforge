@@ -7,6 +7,9 @@ const router = Router();
 
 const ReportSchema = z.object({
   email: z.string().email().max(255),
+  companyName: z.string().trim().max(200).optional(),
+  role: z.string().trim().max(100).optional(),
+  monthlySpendingBand: z.enum(['under_100', '100_500', '500_1000', '1000_5000', 'over_5000']).optional(),
   results: z.array(z.unknown()),
   workloads: z.array(z.object({
     provider: z.string().max(50),
@@ -40,11 +43,11 @@ router.post('/', async (req, res) => {
   }
 
   try {
-    const { email, results, workloads, totals } = validation.data;
+    const { email, companyName, role, monthlySpendingBand, results, workloads, totals } = validation.data;
 
     const { data: lead, error: leadError } = await supabase
       .from('leads')
-      .upsert({ email }, { onConflict: 'email' })
+      .upsert({ email, company_name: companyName, role, monthly_spending_band: monthlySpendingBand }, { onConflict: 'email' })
       .select('id')
       .single();
 

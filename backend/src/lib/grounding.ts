@@ -31,11 +31,22 @@ function numbersIn(text: string): Set<number> {
   return found;
 }
 
-const squash = (s: string) => s.toLowerCase().replace(/[\s_-]/g, '');
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // Code, not the model, decides which values were really stated by the user.
+// Model ids exactly as listed in the frontend model list, with their provider.
+const KNOWN: Array<[string, ExtractedWorkload['provider']]> = [
+  ['gpt-6.3-astra', 'openai'], ['gpt-6.2-sol', 'openai'], ['gpt-6-luna', 'openai'],
+  ['claude-fable-5-2', 'anthropic'], ['claude-sonnet-5-5', 'anthropic'], ['claude-haiku-5-5', 'anthropic'],
+  ['gemini-4-carbon', 'google'], ['gemini-3.8-flash', 'google'], ['gemini-3.5-flash-lite', 'google'],
+  ['mistral-large-4', 'mistral'], ['mistral-5-flash', 'mistral'], ['mistral-5-nano', 'mistral'],
+  ['deepseek-v4-pro', 'deepseek'], ['deepseek-flash', 'deepseek'],
+  ['qwen/qwen3.8-27b', 'groq'], ['openai/gpt-oss-120b', 'groq'], ['openai/gpt-oss-20b', 'groq'],
+];
 export function groundWorkload(w: ExtractedWorkload, text: string): ExtractedWorkload {
   const out: ExtractedWorkload = { ...w };
+  const canonical = KNOWN.find(([id]) => squash(id) === squash(out.modelId));
+  if (canonical) out.modelId = canonical[0];
   const inferred = new Set(w.inferredFields);
   const nums = numbersIn(text);
 
@@ -44,7 +55,7 @@ export function groundWorkload(w: ExtractedWorkload, text: string): ExtractedWor
     inferred.add('modelId');
   }
 
-  const match = PROVIDER_BY_MODEL.find(([re]) => re.test(out.modelId));
+  const match = KNOWN.find(([id]) => id === out.modelId) ?? PROVIDER_BY_MODEL.find(([re]) => re.test(out.modelId));
   if (out.modelId && match) {
     out.provider = match[1];
     inferred.delete('provider');

@@ -12,6 +12,9 @@ export function ResultsPage() {
   const [results, setResults] = useState<WorkloadOptimizationResult[]>([]);
   const [totals, setTotals] = useState({ baseline: 0, optimized: 0, monthlySavings: 0, annualSavings: 0, savingsPercent: 0 });
   const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [role, setRole] = useState('');
+  const [spendBand, setSpendBand] = useState('');
 
   useEffect(() => {
     const stored = localStorage.getItem('costforge_workloads');
@@ -36,7 +39,7 @@ export function ResultsPage() {
       const res = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, results, totals, workloads: JSON.parse(localStorage.getItem('costforge_workloads') || '[]') }),
+        body: JSON.stringify({ email, companyName: company.trim() || undefined, role: role.trim() || undefined, monthlySpendingBand: spendBand || undefined, results, totals, workloads: JSON.parse(localStorage.getItem('costforge_workloads') || '[]') }),
       });
       const data = await res.json();
       if (data.success) {
@@ -178,6 +181,27 @@ export function ResultsPage() {
             <div className="text-center">
               <h2 className="text-xl font-semibold text-slate-900 mb-2">Save Your Report</h2>
               <p className="text-slate-600 mb-4">Get a shareable link and receive price drop alerts</p>
+              <div className="max-w-md mx-auto grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2 text-left">
+                <div>
+                  <label htmlFor="lead-company" className="block text-xs text-slate-700 mb-1">Company (optional)</label>
+                  <input id="lead-company" maxLength={200} value={company} onChange={(e) => setCompany(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                </div>
+                <div>
+                  <label htmlFor="lead-role" className="block text-xs text-slate-700 mb-1">Role (optional)</label>
+                  <input id="lead-role" maxLength={100} value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                </div>
+                <div>
+                  <label htmlFor="lead-band" className="block text-xs text-slate-700 mb-1">Monthly LLM spend (optional)</label>
+                  <select id="lead-band" value={spendBand} onChange={(e) => setSpendBand(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900">
+                    <option value="">Prefer not to say</option>
+                    <option value="under_100">Under $100</option>
+                    <option value="100_500">$100 to $500</option>
+                    <option value="500_1000">$500 to $1,000</option>
+                    <option value="1000_5000">$1,000 to $5,000</option>
+                    <option value="over_5000">Over $5,000</option>
+                  </select>
+                </div>
+              </div>
               <div className="max-w-md mx-auto flex gap-2">
                 <Input
                   type="email"
