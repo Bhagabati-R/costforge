@@ -36,7 +36,7 @@ export function ResultsPage() {
   const handleSaveReport = async () => {
     if (!email) return;
     try {
-      const res = await fetch('/api/reports', {
+      const res = await fetch((import.meta.env.VITE_API_URL || '') + '/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, companyName: company.trim() || undefined, role: role.trim() || undefined, monthlySpendingBand: spendBand || undefined, results, totals, workloads: JSON.parse(localStorage.getItem('costforge_workloads') || '[]') }),
