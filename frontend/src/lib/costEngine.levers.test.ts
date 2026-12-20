@@ -24,10 +24,10 @@ const workload: WorkloadLine = {
 describe('Cost engine levers', () => {
   it('batch savings equal the list-vs-batch price gap on the eligible share', () => {
     const model = getModelById('gpt-6.2-sol')!;
-    // 5,000 requests * (500 in * ($2.00-$1.40) + 200 out * ($10-$7)) / 1M = $4.5
+    // 5,000 requests * (500 in * ($2.00-$1.00) + 200 out * ($10-$5)) / 1M = $7.5
     const step = calculateBatchSavings(model, 10000, 500, 200, 50);
     expect(step.applicable).toBe(true);
-    expect(step.savings).toBeCloseTo(4.5, 3);
+    expect(step.savings).toBeCloseTo(7.5, 3);
   });
 
   it('caching savings are positive, below the input cost, and need a long enough prefix', () => {
