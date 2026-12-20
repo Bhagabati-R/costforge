@@ -32,6 +32,12 @@ Full list with captions: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 ![Share page](docs/screenshots/08-share-page.png)
 *Public share page for a saved report.*
 
+![Lighthouse report](docs/screenshots/10-lighthouse.png)
+*Lighthouse report on the live site.*
+
+![Lighthouse report, second run](docs/screenshots/11-lighthouse-2.png)
+*Lighthouse report on the live site (second run).*
+
 ## Demo Video
 
 [Demo video: link to be added]
