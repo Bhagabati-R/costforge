@@ -139,7 +139,7 @@ DAILY_SPENDING_CAP=5
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, Recharts
 - **Backend:** Node.js, Express, TypeScript
 - **Database:** Supabase (PostgreSQL)
-- **AI:** OpenAI API (GPT-4o-mini for extraction)
+- **AI:** Groq (hosted demo) or local Ollama (qwen2.5:1.5b) for extraction. Text typed in the intake box is sent to Groq when it is enabled.
 - **Email:** Resend
 - **Deployment:** Vercel
 

@@ -39,7 +39,7 @@
           ▼                     ▼                     ▼
 ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
 │    OpenAI API   │   │    Supabase     │   │     Resend      │
-│   (GPT-4o-mini) │   │   (PostgreSQL)  │   │    (Email)      │
+│   (Groq / Ollama) │   │   (PostgreSQL)  │   │    (Email)      │
 └─────────────────┘   └─────────────────┘   └─────────────────┘
 ```
 
@@ -91,8 +91,8 @@
 - **Supabase:** Managed hosting, built-in auth, generous free tier
 - **Row Level Security:** Protects private lead data from public access
 
-### AI: OpenAI GPT-4o-mini
-- **Why GPT-4o-mini:** Cost-effective for extraction task ($0.15/1M input tokens)
+### AI: Groq (hosted) or local Ollama (qwen2.5:1.5b)
+- **Why:** Groq is used when GROQ_API_KEY is set (live demo); otherwise local Ollama with no per-request cost
 - **Structured output:** JSON mode ensures parseable responses
 - **Server-side only:** Protects API key, enables centralized rate limiting
 
@@ -104,12 +104,12 @@
 
 ### Cost Boundaries
 - **Maximum daily AI spend:** $5 (enforced server-side)
-- **Per-request maximum:** $0.02 (GPT-4o-mini, 10K input tokens)
+- **Per-request cost:** $0 for Ollama; Groq usage follows its free-tier limits
 - **Daily request capacity:** ~250 extraction requests
 - **Input length limit:** 2,000 characters
 
 ### Latency Expectations
-- **AI extraction:** 2-5 seconds (GPT-4o-mini)
+- **AI extraction:** a few seconds on Groq, longer on local Ollama; 60 second timeout
 - **Cost calculation:** <50ms (deterministic, client-side)
 - **Report save:** 200-500ms (database write + email)
 

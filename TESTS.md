@@ -21,7 +21,7 @@ npm test
 
 | Test | What it Covers |
 |------|----------------|
-| `calculateMonthlyCost - GPT-4o` | Verifies correct calculation using OpenAI pricing: 10K requests × 1000 input × 500 output tokens |
+| `calculateMonthlyCost - GPT-6.2 Sol` | Verifies correct calculation using OpenAI pricing: 10K requests × 1000 input × 500 output tokens |
 | `calculateMonthlyCost - Claude 3.5 Sonnet` | Verifies Anthropic pricing calculation |
 | `calculateMonthlyCost - zero requests` | Edge case: zero requests should return zero cost |
 | `optimizeWorkload - returns savings` | Verifies optimization result structure and all 5 optimization steps |
@@ -37,7 +37,7 @@ it('should not double-count savings from multiple optimization levers', () => {
   const workload: WorkloadLine = {
     id: 'test-no-double-count',
     provider: 'openai',
-    modelId: 'gpt-4o',
+    modelId: 'gpt-6.2-sol',
     monthlyRequests: 10000,
     avgInputTokens: 1000,
     avgOutputTokens: 500,
@@ -72,7 +72,7 @@ describe('LLM Extraction Validation', () => {
     const invalidData = {
       workloads: [{
         provider: 'invalid_provider',
-        modelId: 'gpt-4o',
+        modelId: 'gpt-6.2-sol',
         monthlyRequests: 1000,
         avgInputTokens: 500,
         avgOutputTokens: 200,
@@ -90,7 +90,7 @@ describe('LLM Extraction Validation', () => {
     const invalidData = {
       workloads: [{
         provider: 'openai',
-        modelId: 'gpt-4o',
+        modelId: 'gpt-6.2-sol',
         monthlyRequests: -100,
         avgInputTokens: 500,
         avgOutputTokens: 200,
@@ -108,7 +108,7 @@ describe('LLM Extraction Validation', () => {
     const invalidData = {
       workloads: [{
         provider: 'openai',
-        modelId: 'gpt-4o',
+        modelId: 'gpt-6.2-sol',
         monthlyRequests: 1000,
         avgInputTokens: 500,
         avgOutputTokens: 200,

@@ -9,7 +9,7 @@ You are an expert at analyzing LLM usage patterns and extracting structured work
 
 Given a natural language description of someone's LLM usage, extract workloads with the following information:
 - provider: one of "openai", "anthropic", "google", "mistral", "deepseek", "groq"
-- modelId: the specific model identifier (e.g., "gpt-4o", "claude-3-5-sonnet-20241022")
+- modelId: the specific model identifier (e.g., "gpt-6.2-sol", "claude-fable-5-2")
 - monthlyRequests: estimated monthly number of requests
 - avgInputTokens: average input tokens per request
 - avgOutputTokens: average output tokens per request
@@ -37,7 +37,7 @@ Example output:
 {
   "workloads": [{
     "provider": "openai",
-    "modelId": "gpt-4o",
+    "modelId": "gpt-6.2-sol",
     "monthlyRequests": 50000,
     "avgInputTokens": 500,
     "avgOutputTokens": 200,

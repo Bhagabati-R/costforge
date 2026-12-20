@@ -109,6 +109,7 @@
 - Updated tests to the new prices
 - Held 4 customer conversations and wrote them up in CUSTOMER_CONVERSATIONS.md
 - Deployed the backend on Render (free) and the frontend on Vercel
+- Added a hosted Groq option for AI intake (Ollama stays the local default), with 2 new backend tests; AI intake now works on the live site
 - Tested the live site and took screenshots
 - AI intake is off on the free host, so the demo shows the manual-form fallback, and the local Ollama run is shown in a separate screenshot
 
