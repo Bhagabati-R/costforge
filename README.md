@@ -35,7 +35,6 @@ Full list with captions: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 ![Lighthouse report](docs/screenshots/10-lighthouse.png)
 *Lighthouse report on the live site.*
 
-![Lighthouse report, second run](docs/screenshots/11-lighthouse-2.png)
 *Lighthouse report on the live site (second run).*
 
 ## Demo Video

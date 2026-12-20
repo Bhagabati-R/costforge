@@ -1,4 +1,4 @@
-﻿# Screenshots
+# Screenshots
 
 Live app: https://costforge-llm.vercel.app/
 Live API health: https://costforge.onrender.com/api/health
@@ -16,4 +16,3 @@ Note: Render's free tier sleeps when idle, so the first request can take about 5
 | 7 | ![Email](screenshots/07-email.png) | Report email received in an inbox |
 | 8 | ![Share page](screenshots/08-share-page.png) | Public share page opened in a private window |
 | 10 | ![Lighthouse](screenshots/10-lighthouse.png) | Lighthouse report on the live site |
-| 11 | ![Lighthouse 2](screenshots/11-lighthouse-2.png) | Lighthouse report on the live site (second run) |
