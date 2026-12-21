@@ -151,3 +151,11 @@
 **Tomorrow:**
 - Rotate the Supabase key after submission
 
+---
+
+## Day 6 — 2026-12-22
+**Hours worked:** 0
+**Shipped today:** Nothing. The assignment was submitted on Day 5, so no work was done on Day 6.
+**Learned:** Nothing new.
+**Stuck on:** Nothing.
+**Tomorrow:** Rotate the Supabase key and wait for the review result.
