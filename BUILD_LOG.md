@@ -135,17 +135,19 @@
 ---
 
 ## Day 5 — 2026-12-21
-**Hours worked:** 0
-**Reason:** [To be filled based on actual work]
-
+**Hours worked:** 0.6
 **Shipped today:**
-- [None yet]
+- Finalised the README with Lighthouse scores and the demo video link
+- Rewrote CUSTOMER_CONVERSATIONS.md to the assignment format, with claims matched to what the app does
+- Final checks on the live site, screenshots and docs
+- Submitted the assignment
 
 **Learned:**
-- [To be filled]
+- Docs must only claim what the app really does, because reviewers compare them with the live site
 
 **Stuck on:**
-- [To be filled]
+- Nothing blocking
 
 **Tomorrow:**
-- [To be filled]
+- Rotate the Supabase key after submission
+
