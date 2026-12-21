@@ -12,14 +12,11 @@ The most challenging bug was in the cost calculation engine where optimization s
 
 ## 2. A Decision Reversed During Development
 
-**Initial decision:** I initially implemented the cost engine using floating-point arithmetic for all price calculations, storing costs as JavaScript numbers.
+**Initial decision:** I first built the plain-English intake on a paid OpenAI model (GPT-4o-mini), protected by a hard daily spending cap, because it was the quickest way to get structured JSON.
 
-**Why I reversed it:** During testing with large workloads (millions of requests), I noticed precision errors accumulating. A workload with 10 million monthly requests showed a cost difference of $0.01 between the sum of individual calculations and the batch calculation. While small, this violated the requirement for deterministic, reproducible calculations.
+**First reversal (Day 3):** I replaced it with a local Ollama model (qwen2.5:1.5b) and removed the OpenAI dependency. A local model has no per-request bill, which fits the assignment's rule that a visitor must never run up more than $5 a day. The trade-off was quality: the small model invented values, such as a wrong provider or a 100% batch share. So I added a grounding step that resets any number missing from the user's text and flags it for review.
 
-**The new approach:** I switched to calculating all costs in cents (multiplying by 100) and only converting to dollars at the display layer. This eliminated floating-point precision issues. I also added explicit rounding to 2 decimal places only at the final output stage, ensuring all intermediate calculations maintain full precision.
-
----
-
+**Second reversal (Day 4):** When I deployed, I found that Ollama cannot run on a free host, so the live demo could only show a manual-form message. I added an optional hosted Groq path, used only when a Groq key is set, and kept Ollama as the local default. The schema checks, the grounding step and the manual fallback stayed the same for both paths.
 ## 3. How the Intake Prompt Evolved
 
 **Initial prompt:**
